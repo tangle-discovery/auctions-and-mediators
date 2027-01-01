@@ -1,6 +1,30 @@
 {
  "what": "Every line of every original recording was compared with the published file: 0 lines missing, 0 differences outside the marked cuts.",
  "unit": "characters of decoded text",
+ "papers": "papers 1 and 2; paper 3 has its own file, see paper_3",
+ "paper_3": {
+  "file": "rounding/coverage.json",
+  "sha256": "d1dba0a801cfb51d20a4e1aacb872e589596c5e2f4b43c055f839c687c0dcad3",
+  "agents": 16,
+  "lines": 5560,
+  "lead_session_lines": 100,
+  "all": {
+   "original": 100661683,
+   "kept": 89167218,
+   "percent": 88.58
+  },
+  "all_without_pictures": {
+   "original": 23667443,
+   "kept": 12172978,
+   "percent": 51.43
+  },
+  "own_work": {
+   "what": "all text except what was cut as other people's text, as a file loaded at the start, or as a sealed signature",
+   "original": 12281921,
+   "kept": 12172978,
+   "percent": 99.11
+  }
+ },
  "by_kind": {
   "the program's own records": {
    "original": 2913947,
@@ -7508,7 +7532,7 @@
  },
  "agents_left_out": [
   {
-   "reason": "the third result (a general recipe; unrefereed or refereed after these two results were done)",
+   "reason": "the third result (a general recipe; unrefereed or refereed after these two results were done); now in rounding/",
    "agents": [
     "a1917c48",
     "a3c58343",

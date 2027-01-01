@@ -1,6 +1,6 @@
-# Complete agent records of two results
+# Complete agent records of three results
 
-These are the recordings of the AI agents that found, wrote and checked two papers: *Simple Mechanisms at Every Equilibrium* (auctions) and *A Note on Weak Mediators in Large Games* (mediators). Every agent is Claude Opus 5.6 in Claude Code. No human expert has checked the proofs.
+These are the recordings of the AI agents that found, wrote and checked three papers: *Simple Mechanisms at Every Equilibrium* (auctions), *A Note on Weak Mediators in Large Games* (mediators) and *From Rounding Algorithms to Simple Auctions at Every Equilibrium* (rounding). The records of the third paper have [their own index](rounding/INDEX.md). The numbers and tables below are for the first two. Every agent is Claude Opus 5.6 in Claude Code. No human expert has checked the proofs.
 
 Each file is one agent. Each line is one line of the original recording, in its original order and with all its fields: messages, commands, results, failed attempts, file contents, times, token counts and errors. Nothing was dropped or rewritten; private parts and other people's texts are cut in place, and every cut is marked.
 
@@ -27,7 +27,7 @@ The program stores a message several times: once in the conversation, once as th
 
 **Thinking.** The program saved most thinking blocks empty. They are marked `saved empty by the program`. In the agents' files, every thinking block that has text is here with all its text.
 
-**A third result.** Some agents also worked with drafts of a third result. That text is back in, marked `unrefereed draft of 31 December 2026 of a third result`. It was not checked when it was written.
+**A third result.** Some agents also worked with drafts of a third result. That text is back in, marked `unrefereed draft of 31 December 2026 of a third result`. It was not checked when it was written. It became the third paper.
 
 ## How much is here
 
@@ -99,6 +99,16 @@ The plain Claude Code runs had one message and no files of ours. Each has a `-br
 
 The plain Claude Code runs had one message and no files of ours. Each has a `-brief-and-times.json` beside it with that message, start, end and token counts.
 
+## Rounding algorithms
+
+[rounding/INDEX.md](rounding/INDEX.md) lists the 16 agents of the third paper in the same form, and the lead session's steps about it ([rounding/lead.jsonl](rounding/lead.jsonl), 100 lines). [rounding/coverage.json](rounding/coverage.json) has the counts.
+
+| Part | Original characters | Here |
+|---|---:|---:|
+| Everything | 100,661,683 | 88.58% |
+| Without pictures | 23,667,443 | 51.43% |
+| The agents' own work: also without the cuts `others-text`, `start-file` and `sealed` | 12,281,921 | 99.11% |
+
 ## The lead session
 
 One session directed all agents and also did much other work. [lead/auction.jsonl](lead/auction.jsonl) (215 lines) and [lead/mediator.jsonl](lead/mediator.jsonl) (91 lines) hold only its steps about one of the two results: the briefs, the agents' reports, its judgement, its own reading and repair of the final papers. Steps about both are in both files. The other 25,539 of its first 25,807 lines are left out.
@@ -107,7 +117,7 @@ One session directed all agents and also did much other work. [lead/auction.json
 
 | Reason | Agents |
 |---|---:|
-| the third result (a general recipe; unrefereed or refereed after these two results were done) | 14 |
+| the third result (a general recipe; unrefereed or refereed after these two results were done); now in `rounding/` | 14 |
 | operations: started runs on private computers, no mathematics | 2 |
 | cleaning and privacy reading of the earlier public copy | 2 |
 | this rebuild | 1 |

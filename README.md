@@ -12,7 +12,7 @@ For every number *n* of bidders with private XOS values there is a randomized au
 **2. Honest mediators in large games** ([note](papers/honest-mediators/main.pdf), [explained](https://drewstone.github.io/research/honest-mediators-large-games/)).
 For a fixed number of actions, a mediator that cannot verify any report can still make honesty an approximate equilibrium in every game where one player's influence *L* satisfies *L*√*n* → 0. That condition is exact. The note combines two known results, by Kearns, Pai, Rogers, Roth and Ullman (2015) and by Peng and Rubinstein (2024), and its error bound falls very slowly.
 
-**3. Rounding algorithms become simple auctions with the same guarantee** ([paper](papers/rounding-to-auctions/main.pdf)).
+**3. Rounding algorithms become simple auctions with the same guarantee** ([paper](papers/rounding-to-auctions/main.pdf), [explained](https://drewstone.github.io/research/rounding-algorithms-to-simple-auctions/)).
 A rounding algorithm settles the conflicts between bidders who ask for overlapping sets of items, so that each keeps a share *b* of what it asked for. If it looks only at the requests, at how often each bidder asks for each item on average, and at its own coins, it becomes a randomized auction with short bids. The auctioneer needs no knowledge of how values are distributed, only an upper bound on them, and every approximate Bayes-Nash equilibrium has welfare at least *b* times the optimum, minus any small *d*. Three uses:
 
 - 13/17 of the optimum for two monotone submodular bidders who know each other's values.
@@ -47,7 +47,7 @@ python3 checks/first-price/fpa_scare_n3.py checks/first-price/fpa_simulate.py 20
 
 ## How it was found
 
-`conversations/` holds the complete recordings of the agents behind papers 1 and 2: every line in its original order, with the commands, results, failed attempts, times and token counts. Private parts, other people's papers and the unreadable signatures of the thinking blocks are cut in place, and every cut is marked with its kind and length. [`conversations/INDEX.md`](conversations/INDEX.md) names every agent, says what was left out and counts how much of each file is there. Most thinking had already been saved empty by the program. The recordings for paper 3 follow.
+`conversations/` holds the complete recordings of the agents behind all three papers: every line in its original order, with the commands, results, failed attempts, times and token counts. Private parts, other people's papers and the unreadable signatures of the thinking blocks are cut in place, and every cut is marked with its kind and length. [`conversations/INDEX.md`](conversations/INDEX.md) names every agent of papers 1 and 2, says what was left out and counts how much of each file is there; [`conversations/rounding/INDEX.md`](conversations/rounding/INDEX.md) does the same for paper 3. Most thinking had already been saved empty by the program.
 
 ## Open problems you can pick up
 
