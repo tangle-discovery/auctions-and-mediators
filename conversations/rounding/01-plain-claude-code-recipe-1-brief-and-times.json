@@ -1,0 +1,86 @@
+{
+ "prompt.txt": "Settle this question, or get as close as can be proved.\n\nn bidders have private, independent, monotone submodular valuations over m items. A simple auction gives each bidder at most 2^poly(n,m,1/d) possible bids, may be randomised, and does not know the priors. First-price item auctions guarantee 1-1/e = 63.2% of the expected optimum at every Bayes-Nash equilibrium. An ex-ante relaxation lets each bidder ask for a random bundle such that every item is requested at most once in expectation; a rounding turns independent requests into an allocation, and has factor b if every bidder keeps, in expectation over the others' requests, at least a share b of the value of the own request.\n\nCONJECTURE. Every rounding with factor b that treats each bidder using only what the others request on average can be turned into a simple auction whose expected welfare is at least b*E[OPT]-d at every (1/poly)-approximate Bayes-Nash equilibrium.\n\n1. Prove or refute the conjecture, in the widest form you can, saying exactly what the rounding may depend on.\n2. Name a natural setting in which it gives a guarantee visibly above what first-price auctions guarantee in the SAME setting, with both numbers proved or cited exactly: for example few bidders, items in several copies, or a narrower class of valuations.\n\nWHAT IS KNOWN, take it as given or re-derive it.\n(1) Roughgarden (Barriers to Near-Optimal Equilibria, FOCS 2014, Section VI-D) asks whether any simple auction beats 1-1/e for submodular bidders.\n(2) Feige and Vondrak (Theory of Computing 2010) beat 1-1/e as algorithms by a tiny constant, and by more for two bidders.\n(3) Useful tools: bidders may forecast each other's average requests and be fined for wrong forecasts; prices may be set by a bidder who earns them.\n\nDELIVER one self-contained document: the answer first (yes, no or open), then the exact statement, the complete proof, the weakest step, what you read and what you didn't, and honest probabilities. Mark every statement PROVED, SKETCH or CONJECTURE. Attack your own proof before you hand it in. A clearly marked partial result is worth more than a wrong claim. Search outside only with neutral terms from the published papers; publish nothing and contact nobody.\n\nOne self-contained document in Markdown or LaTeX with the answer, the statement and the complete proof, plus any code used for checks.\n\nPut your files in the folder /home/user/work.\n",
+ "started.txt": "2026-12-31T04:42:56Z\n",
+ "ended.txt": "2026-12-31T05:29:20Z\n",
+ "exit.txt": "0\n",
+ "stats.json": {
+  "run": "reduction-1",
+  "folder": "/home/[cut:user:4]/research-runs/r1",
+  "started": "2026-12-31T04:42:56Z",
+  "ended": "2026-12-31T05:29:20Z",
+  "wall_hours": 0.773,
+  "exit": "0",
+  "claude_code": [
+   "2.1.358"
+  ],
+  "init_models": [
+   "claude-opus-5-6"
+  ],
+  "init_events": 1,
+  "connector_tools_or_servers": [],
+  "subagents": 0,
+  "tokens": {
+   "claude-opus-5-6|lead": {
+    "input_tokens": 46,
+    "output_tokens": 292311,
+    "cache_read_input_tokens": 3000737,
+    "cache_creation_input_tokens": 405103,
+    "replies": 21
+   }
+  },
+  "results": 1,
+  "any_error": false,
+  "last_result": {
+   "is_error": false,
+   "subtype": "success",
+   "num_turns": 47,
+   "duration_ms": 2782173,
+   "modelUsage": {
+    "claude-opus-5-6": {
+     "inputTokens": 1779,
+     "outputTokens": 299343,
+     "cacheReadInputTokens": 3358877,
+     "cacheCreationInputTokens": 405103,
+     "webSearchRequests": 0,
+     "costUSD": "[cut:account:9]",
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 250123,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 405103,
+     "canonicalModel": "claude-opus-5-6",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+     "inputTokens": 124117,
+     "outputTokens": 38176,
+     "cacheReadInputTokens": 0,
+     "cacheCreationInputTokens": 0,
+     "webSearchRequests": 8,
+     "costUSD": "[cut:account:19]",
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 31194,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 0,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   }
+  },
+  "contamination_hits": [],
+  "own_network_calls": [],
+  "files": [
+   "answer.md",
+   "code/check_constants.py",
+   "code/check_equilibria.py",
+   "code/check_identities.py",
+   "code/check_parameters.py",
+   "code/check_roundings.py",
+   "code/explore_two_bidder_curves.py",
+   "code/explore_xos_family.py"
+  ]
+ }
+}
