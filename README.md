@@ -47,7 +47,7 @@ python3 checks/first-price/fpa_scare_n3.py checks/first-price/fpa_simulate.py 20
 
 ## How it was found
 
-`conversations/` holds the work of the agents step by step: what each was asked, what it ran, what the referees objected to, and what failed. Private messages and the agents' hidden reasoning are left out; `conversations/*/INDEX.md` counts what is missing from each file.
+`conversations/` holds the complete recordings of the agents behind papers 1 and 2: every line in its original order, with the commands, results, failed attempts, times and token counts. Private parts, other people's papers and the unreadable signatures of the thinking blocks are cut in place, and every cut is marked with its kind and length. [`conversations/INDEX.md`](conversations/INDEX.md) names every agent, says what was left out and counts how much of each file is there. Most thinking had already been saved empty by the program. The recordings for paper 3 follow.
 
 ## Open problems you can pick up
 

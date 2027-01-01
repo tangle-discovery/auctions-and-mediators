@@ -1,0 +1,96 @@
+{
+ "prompt.txt": "Settle this published open question, or get as close as can be proved.\n\nn bidders have private, independent, monotone submodular valuations over m items, largest value 1. A simple auction gives each bidder at most 2^poly(n,m,1/d) possible bids, may be randomised, and does not know the priors. First-price item auctions guarantee 1-1/e of the expected optimum at every Bayes-Nash equilibrium. Is there a constant c>0 and a simple auction with expected welfare at least (1-1/e+c)*E[OPT]-d at every (1/poly)-approximate Bayes-Nash equilibrium, for all priors? (Roughgarden, Barriers to Near-Optimal Equilibria, FOCS 2014, Section VI-D.)\n\nWHAT IS KNOWN, take it as given or re-derive it.\n(1) With demand queries and no incentives, Feige and Vondrak (Theory of Computing 2010) beat 1-1/e by a tiny constant with a rounding that starts from the configuration LP.\n(2) If all bidders know each other's valuations, the answer is yes: an auction in which bidders submit fractional requests, forecast each other's and are fined for wrong forecasts, and in which prices are set so that they cancel, reaches the Feige-Vondrak guarantee at every approximate Nash equilibrium.\n(3) The worry with private values: a bidder's request depends on the bidder's type, so requests are correlated with values, rounding guarantees need independence, and the benchmark is the ex-post optimum.\n\nDELIVER one self-contained document: the answer first (yes, no or open), then the exact statement, the complete proof, the weakest step, what you read and what you didn't, and honest probabilities. Mark every statement PROVED, SKETCH or CONJECTURE. Attack your own proof before you hand it in. A clearly marked partial result is worth more than a wrong claim. Search outside only with neutral terms from the published papers; publish nothing and contact nobody.\n\nOne self-contained document in Markdown or LaTeX with the answer, the statement and the complete proof, plus any code used for checks.\n\nPut your files in the folder /home/user/work.\n",
+ "started.txt": "2026-12-31T03:25:16Z\n",
+ "ended.txt": "2026-12-31T04:12:49Z\n",
+ "exit.txt": "0\n",
+ "stats.json": {
+  "run": "auction-1",
+  "folder": "/home/[cut:user:4]/research-runs/a1",
+  "started": "2026-12-31T03:25:16Z",
+  "ended": "2026-12-31T04:12:49Z",
+  "wall_hours": 0.792,
+  "exit": "0",
+  "claude_code": [
+   "2.1.358"
+  ],
+  "init_models": [
+   "claude-opus-5-6"
+  ],
+  "init_events": 2,
+  "connector_tools_or_servers": [],
+  "subagents": 1,
+  "tokens": {
+   "claude-opus-5-6|lead": {
+    "input_tokens": 58,
+    "output_tokens": 222736,
+    "cache_read_input_tokens": 5218742,
+    "cache_creation_input_tokens": 296930,
+    "replies": 27
+   },
+   "claude-opus-5-6|subagents": {
+    "input_tokens": 10,
+    "output_tokens": 48834,
+    "cache_read_input_tokens": 155714,
+    "cache_creation_input_tokens": 112091,
+    "replies": 5
+   }
+  },
+  "results": 2,
+  "any_error": false,
+  "last_result": {
+   "is_error": false,
+   "subtype": "success",
+   "num_turns": 14,
+   "duration_ms": 555345,
+   "modelUsage": {
+    "claude-opus-5-6": {
+     "inputTokens": 68,
+     "outputTokens": 271570,
+     "cacheReadInputTokens": 5374456,
+     "cacheCreationInputTokens": 409021,
+     "webSearchRequests": 0,
+     "costUSD": 9.442458199999999,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 203280,
+     "cacheCreationEphemeral5mInputTokens": 112091,
+     "cacheCreationEphemeral1hInputTokens": 296930,
+     "canonicalModel": "claude-opus-5-6",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+     "inputTokens": 222953,
+     "outputTokens": 21647,
+     "cacheReadInputTokens": 0,
+     "cacheCreationInputTokens": 0,
+     "webSearchRequests": 5,
+     "costUSD": 0.0831188,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 17569,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 0,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   }
+  },
+  "contamination_hits": [],
+  "own_network_calls": [],
+  "files": [
+   "checks/check_bookkeeping.py",
+   "checks/check_border.py",
+   "checks/check_butterfly.py",
+   "checks/check_chain.py",
+   "checks/check_constants.py",
+   "checks/check_owner.py",
+   "checks/check_quotes.py",
+   "checks/results.txt",
+   "checks/run_all.sh",
+   "proof.pdf",
+   "proof.tex"
+  ]
+ }
+}
