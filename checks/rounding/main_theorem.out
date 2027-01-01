@@ -1,0 +1,11 @@
+1a. average share:  2560 parameter sets, 74240 checks, failed 0, worst loss 0.2308 d (claimed < 0.5 d)
+1b. every request:  640 parameter sets, 11520 checks, failed 0, worst loss 0.2385 d (claimed < 0.3334 d)
+2.  lemma on bets: 265 exact linear programs, (i)-(iv) hold; the best bet equals the alteration probability in 265
+3.  rules: 6000 profiles; utility between -2.730 and 3.625 (claimed [-3,4]); money from outside at most 0.250 d;
+    31161 changes of one part of a message moved only the payments listed in (C1)-(C5), also for n=2
+4.  one item, both values 1, rule that ignores requests (factor 1 on average), d = 1, 1/10:
+    one request:  exact equilibrium with welfare 0.001803, so b OPT - d fails (b = 1, OPT = 1)
+    two requests: eps-equilibrium with welfare 0.977745, guaranteed 0.500000
+    one request:  exact equilibrium with welfare 0.000194, so b OPT - d fails (b = 1, OPT = 1)
+    two requests: eps-equilibrium with welfare 0.997756, guaranteed 0.950000
+all checks passed

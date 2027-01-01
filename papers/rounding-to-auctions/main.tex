@@ -1,0 +1,706 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\hypersetup{pdfauthor={Drew Stone},pdftitle={From Rounding Algorithms to Simple Auctions at Every Equilibrium}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\E}{\operatorname{\mathbf{E}}}
+\renewcommand{\Pr}{\operatorname{\mathbf{P}}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\EA}{\mathrm{EA}}
+\newcommand{\val}{\mathrm{val}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\R}{\mathcal R}
+\newcommand{\V}{\mathcal V}
+\renewcommand{\labelenumi}{(\arabic{enumi})}
+\newcommand{\step}[1]{\medskip\noindent\textbf{#1}}
+
+\let\oldbib\thebibliography
+\renewcommand{\thebibliography}[1]{\oldbib{#1}\setlength{\itemsep}{0pt}\setlength{\parskip}{1.5pt}}
+
+\title{From Rounding Algorithms to Simple Auctions\\ at Every Equilibrium}
+\author{Drew Stone}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A rounding algorithm resolves the conflicts between bidders who request overlapping sets of items, so that each bidder keeps a share $b$ of the value it requested. We show that in combinatorial auctions every such algorithm that uses only the realised requests, the table of average requests and its own coins becomes a simple auction with the same share. Let values lie in $[0,1]$, let types be private and independent, and let $0<d\le1$. At every $\eps$-approximate Bayes--Nash equilibrium the auction has expected welfare at least $b\,\OPT-d$, where $1/\eps$ is an explicit polynomial in the numbers of bidders and items and in $1/d$. The auction is randomized, has one round and singly exponentially many bids, and does not depend on the prior. Bidders may stay out. For every profile of bids and every draw, utilities lie in $[-3,4]$ and at most $d/3$ comes from outside. If values are commonly known, the algorithm may also use several independent requests of each bidder, provided that its guarantee needs the samples of the rivals to be independent only for each item separately. A simpler auction with smaller payoffs works if the share holds for every single request, and we show by an example that it can fail otherwise. Neither rounding inside an auction nor a design without the prior is new by itself. New, to our knowledge, is that short bids, no use of the prior and every approximate equilibrium go together without the loss of a constant factor. Uses, each up to the loss $d$: $13/17$ for two monotone submodular bidders who know each other's values, with voluntary participation; $3/4$ for any number of XOS bidders if for each item at most two of them can ever want it, whatever the types, where the auctioneer need not know which, and where first-price auctions can have an equilibrium with less than $0.7335$; and $\frac{1-e^{-2}}2=0.4323\ldots$, a constant known from matchings in random graphs, for bidders with complements of order two (MPH-2), which is optimal among simple auctions if one guarantee has to hold for all numbers of bidders and payoffs are not exponentially large compared with $\eps$. AI agents found and checked the proofs, and no person has reviewed them.
+\end{abstract}
+
+\section{Introduction}
+
+\emph{The question.} Many items are for sale at once, and what an item is worth to a bidder depends on what else the bidder gets. If bidders were honest, there is a standard way to find a good allocation. First solve an easier problem, in which each bidder requests a random set of items and the supply has to suffice only on average. Then \emph{round}: draw the requests, and resolve the conflicts so that each bidder keeps, on average, at least a share $b$ of the value of its request. Much is known about how large $b$ can be.
+
+In an auction the bidders are not honest. They know their values, the seller does not, and they bid whatever serves them best. Does a good rounding algorithm still give a good auction? We ask for a lot: the welfare should be good at \emph{every} equilibrium, also at approximate ones; the seller should not need to know how values are distributed; and a bid should be short. The last point matters because a full description of a bidder's values can take exponentially many numbers. An auction is called \emph{simple} if the number of possible bids is less than doubly exponential in the number of items \cite{Roughgarden14}.
+
+\emph{The answer.} Yes, and the share does not get worse, if the rounding sees only three things: the realised requests, the table that says how often each bidder requests each item on average, and its own coins. Theorem~\ref{thm:main} turns every such rounding with share $b$ into a simple auction whose welfare is at least $b$ times the optimum, up to an additive loss $d$ that can be chosen as small as desired.
+
+\emph{Why it matters.} The theorem separates two tasks. One is the design of a rounding, a question about probability with no strategic behaviour in it. The other is incentives, which are dealt with once. Whoever finds a better rounding of this kind, for any class of valuations, has a better auction. Sections~\ref{sec:app} and~\ref{sec:further} give four examples: XOS bidders; two submodular bidders who know each other's values; XOS bidders when few bidders want each item; and bidders with limited complements.
+
+\emph{How it works.} The auctioneer does not know the average requests, and no bidder would report its own honestly without a reason. Three devices solve this.
+\begin{itemize}
+\item \emph{A bidder who sets prices.} One bidder names a price for each item and is paid the price times the excess demand. This bidder raises the price of an item that is requested too often, and at these prices the other bidders' requests solve the easier problem.
+\item \emph{A neighbour who guesses and bets.} Each bidder announces its average requests. A neighbour guesses them too, pays a small fine for a wrong guess, and may bet that the requests do not fit the announcement. The best bet wins exactly the probability with which the request would have to be changed to fit (Lemma~\ref{lem:bet}). So stakes only slightly larger than the values suffice.
+\item \emph{Public random rounding of the announcements.} The last digits of an announcement could carry information about a bidder's request. A random shift of the grid erases them. Because of it the rounding may depend on the table in any way, even discontinuously.
+\end{itemize}
+
+\emph{What is new.} Two ingredients are known. D\"utting, Kesselheim and Tardos \cite{DKT} showed that oblivious rounding preserves price-of-anarchy bounds up to a constant factor, in mechanisms where bidders report valuations. And Choi and Kim \cite{ChoiKim99} have a mechanism for public projects whose designer uses only what the agents report, and which is efficient at all undominated Bayesian equilibria. We show that for combinatorial auctions with independent private values, every rounding that guarantees each bidder a share $b$ and uses only the requests and their averages yields a randomized auction that does not depend on the prior, has singly exponentially many bids per bidder, and has expected welfare at least $b\,\OPT-d$ at every approximate Bayes--Nash equilibrium. To our knowledge this is the first such reduction that loses no constant factor; the new point is the combination and not any single property in this list. Our result and that of \cite{DKT} are not comparable: theirs covers more problems, more roundings and more kinds of equilibrium (Section~\ref{sec:related}). Most of the shares in our applications were known for honest bidders: $\frac{13}{17}$ for two submodular bidders \cite{FeigeVondrak10}, and $\frac34$ for XOS bidders if the auctioneer knows the at most two bidders of each item \cite{CKKV26}. The constant $\frac{1-e^{-2}}2$ is known from matchings in random graphs \cite{GuruganeshLee17}.
+
+\section{Model and main theorem}\label{sec:model}
+
+\emph{Auctions.} There are $n\ge2$ bidders and $m\ge1$ items, and item $j$ has $\kappa_j\in\{1,\dots,n\}$ copies. A bidder gets at most one copy of an item. $\V$ is any class of functions $v:2^{[m]}\to[0,1]$ with $v(\emptyset)=0$; they need not be monotone. Bidder $i$ has a type $t_i$, drawn independently from a prior, and a valuation $v_i=v_i(\cdot\,;t_i)\in\V$. Utility is the value of the items received minus payments, and bidders are risk neutral. The priors are common knowledge among the bidders, and the auction does not depend on them. Values are \emph{commonly known} if every prior is a point mass. Welfare is the sum of the values, and $\OPT$ is the expected maximum welfare.
+
+All bidders submit one bid each, at the same time, from finite sets. Strategies map types to distributions over bids, and bidders randomize independently. A profile of strategies is an \emph{$\eps$-equilibrium} if no bidder can raise its ex-ante expected utility by more than $\eps$ by changing its strategy. Such profiles exist: round all values to multiples of $\eps/4$, and use Nash's theorem for the resulting finite game.
+
+\emph{The relaxation.} Let $\EA$ be the supremum of $\sum_i\E v_i(Z_i)$ over random requests $Z_i\subseteq[m]$, which may depend on $t_i$, with $\sum_i\Pr(j\in Z_i)\le\kappa_j$ for all $j$. Then $\OPT\le\EA\le n$: let $Z_i$ be what an optimal allocation gives bidder $i$ when the types of the others are drawn afresh.
+
+\emph{Roundings.} A \emph{table} is a matrix $z\in(0,1)^{n\times m}$. It is \emph{feasible} if $\sum_iz_{i,j}\le\kappa_j$ for all $j$. Let $s\ge1$. An \emph{$s$-sample rounding} $\R$ maps a feasible table and a tuple $S_i=(S_i^1,\dots,S_i^s)$ of subsets of $[m]$ for each bidder to a random feasible allocation. We write $W_i$ for the set that bidder $i$ gets. For $j\in[m]$ let $S_i[j]\in\{0,1\}^s$ record which of the $s$ sets contain $j$, and let $\beta_x$ be the distribution of $s$ independent bits with mean $x$. A random tuple $S$ is \emph{$a$-regular}, for $a\in[0,1]^m$, if $S[j]$ has distribution $\beta_{a_j}$ for every single $j$. Nothing is said about different items together. For $s=1$ it means $\Pr(j\in S)=a_j$ for all $j$.
+
+\begin{definition}[Shares]\label{def:share}
+Let $0\le b\le1$. In each case the condition is for every feasible table $z$ and every bidder $i$, and the tuples $S_k$ of the other bidders are $z_k$-regular, independent of each other, and independent of bidder $i$'s valuation and tuple.
+\begin{itemize}
+\item \emph{Share $b$ for private values} ($s=1$): $\E v(W_i)\ge b\,\E v(S_i)$ for every random pair $(v,S_i)$ with $v\in\V$ and $S_i$ $z_i$-regular.
+\item \emph{Share $b$ for known values} ($s\ge1$): $\E v(W_i)\ge b\,\E v(S_i^1)$ for every fixed $v\in\V$, if $S_i$ consists of $s$ independent draws from one distribution with $\Pr(j\in S_i^1)=z_{i,j}$ for all $j$.
+\item \emph{Share $b$ for every request} ($s=1$): $\E v(W_i)\ge b\,v(S)$ for every fixed $v\in\V$ and every fixed $S_i=S\subseteq[m]$.
+\end{itemize}
+\end{definition}
+
+For $s=1$ the third condition implies the first, and the first implies the second.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Let $n\ge2$, $m\ge1$ and $s\ge1$, let item $j$ have $\kappa_j\in\{1,\dots,n\}$ copies, let $\V$ be a class of valuations $v:2^{[m]}\to[0,1]$ with $v(\emptyset)=0$, let $\R$ be an $s$-sample rounding, let $0\le b\le1$, and let $0<d\le1$. There is a randomized one-shot auction with payments that depends only on $(n,m,\kappa,\R,s,d)$, has at most $2^{O((2^s+s)\,m\log(snm/d))}$ bids per bidder, and has the following properties with
+\[\eps=\frac{d^6}{2^{68}s^2n^{14}m^5}.\]
+\begin{enumerate}
+\item One of the bids is ``stay out''. A bidder who stays out receives nothing and pays nothing.
+\item For all valuations in $\V$, every profile of bids and every draw of the auction, every bidder's utility lies in $[-3,4]$.
+\item For every profile of bids and every draw, the auction pays out at most $\frac d3$ more than it collects.
+\item Every $\eps$-equilibrium has expected welfare at least $b\,\EA-d\ge b\,\OPT-d$ in each of these cases:
+ \begin{enumerate}
+ \item[(a)] $s=1$, $\R$ has share $b$ for private values in $\V$, and the types are independent;
+ \item[(b)] $\R$ has share $b$ for known values in $\V$, and the values are commonly known.
+ \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+By property (1), a bidder's ex-ante expected utility in an $\eps$-equilibrium is at least $-\eps$.
+
+\emph{Bidders of different kinds.} A rounding may treat bidders differently, and it is part of the rules of the auction. If it is publicly known that the valuation of bidder $i$ lies in a class $\V_i$, the condition for bidder $i$ in Definition~\ref{def:share} is needed only for $v\in\V_i$. Theorems~\ref{thm:main} and~\ref{thm:each} hold in this form, because their proofs use the share only for bidder $i$'s own valuation (in Step 8 and in step (f)).
+
+\emph{What a rounding may see, and why.} It may see the realised requests, the table and its own coins. It may not see valuations, because nobody in the auction can check them. The averages are $nm$ numbers, so they fit into a short bid, and a neighbour can guess them. The distribution of a request on $2^m$ sets does not fit, and our proof does not cover a rounding that needs more of it than averages (Section~\ref{sec:open}). The guarantee must also be given bidder by bidder, and it must need no more of the rivals than that they are independent of each other and have the right averages item by item. This is all that the bets can enforce.
+
+\section{Two applications}\label{sec:app}
+
+In this section every item has one copy. Let $\varrho_n=1-(1-\frac1n)^n$, so $\varrho_2=\frac34$ and $\varrho_n$ decreases to $1-\frac1e$. A valuation is \emph{XOS} if it is a maximum of additive valuations with nonnegative weights. Monotone submodular valuations are XOS.
+
+\begin{corollary}[XOS bidders with private values]\label{cor:xos}
+Let all items have one copy, and let $\V$ be the class of XOS valuations with values in $[0,1]$. For every $0<d\le1$ the auction of Theorem~\ref{thm:each} below, with the rounding of Lemma~\ref{lem:fair}, has expected welfare at least $\varrho_n\OPT-d$ at every $\eps$-equilibrium for all independent priors on $\V$, where $\eps=d^{11}/(2^{72}n^{17}m^{13})$.
+\end{corollary}
+
+\begin{lemma}[Fair contention rule]\label{lem:fair}
+Let all items have one copy. Award each item $j$ separately. Write $p_l=z_{l,j}$ and $P=\sum_lp_l$, and let $A$ be the set of bidders who request $j$. If $|A|=1$, the requester wins. If $|A|\ge2$, requester $k$ wins with probability
+\[\frac1P\Bigl[\sum_{l\in A\setminus k}\frac{p_l}{|A|-1}+\sum_{l\notin A}\frac{p_l}{|A|}\Bigr].\]
+If the others request $j$ independently with probabilities $p_l$, then a requester wins $j$ with probability
+\begin{equation}\label{eq:win}
+w(p)=\frac{1-\prod_{l=1}^n(1-p_l)}P ,
+\end{equation}
+given its whole request. This rounding has share $\varrho_n$ for every request, for XOS valuations.
+\end{lemma}
+\begin{proof}
+The rule is from \cite{FeigeVondrak10}, and the first computation is \cite[Lemma 1.5]{FeigeVondrak10}. The numbers are nonnegative and sum to 1 over $k\in A$. Let $k$ request $j$, and let $A'$ be the set of rivals who request $j$. If the formula were also used for $A'=\emptyset$, it would give $\sum_{l\ne k}p_l/P$ instead of 1. So
+\[P\cdot\Pr(k\text{ wins})=\sum_{l\ne k}p_l\,\E\Bigl[\frac{1[l\in A']}{|A'|}+\frac{1[l\notin A']}{|A'|+1}\Bigr]+p_k\Pr(A'=\emptyset).\]
+Let $B_l$ be the number of rivals other than $l$ who request $j$. The bracket equals $\frac1{B_l+1}$ in both cases, and $p_l\E\frac1{B_l+1}=\E\frac{1[l\in A']}{|A'|}$ by independence. So the sum equals $\Pr(A'\ne\emptyset)$, and $P\cdot\Pr(k\text{ wins})=1-(1-p_k)\Pr(A'=\emptyset)$. This is \eqref{eq:win}.
+
+By the inequality of the means $P\,w(p)\ge1-(1-\frac Pn)^n$. The right side is concave in $P\in[0,1]$ and vanishes at $0$, so after division by $P$ it is smallest at $P=1$. Hence $w(p)\ge\varrho_n$. Let $S$ be the request of $k$. Choose an additive valuation with weights $a_j\ge0$ that is at most $v$ and equals $v$ at $S$. Then $\E v(W_k)\ge\E\sum_{j\in W_k}a_j\ge\varrho_n\sum_{j\in S}a_j=\varrho_nv(S)$.
+\end{proof}
+
+That a rounding which does not look at the valuations can give each XOS bidder the share $\varrho_n$ is due to Feige \cite[Theorem 14 in the author's version]{Feige09}. Corollary~\ref{cor:xos} is Theorem 1(a) of the companion paper \cite{Stone}, now as one case of a general statement. Our approach cannot give a larger factor for private values, even for the smaller class of submodular valuations:
+
+\begin{proposition}\label{prop:limit}
+Suppose that item 1 has one copy, and that $\V$ contains the zero valuation and, for some $c>0$, the valuation $c\cdot1[1\in S]$. If a rounding has share $b$ for private values in $\V$, then $b\le\varrho_n$.
+\end{proposition}
+\begin{proof}
+Let all entries of the table be $\frac1n$. Independently, let each bidder have the valuation $c\cdot1[1\in S]$ and request item 1 with probability $\frac1n$, and otherwise have value zero and not request item 1. Let it request every other item with probability $\frac1n$, independently. Then $b\cdot n\cdot\frac cn\le\sum_i\E v_i(W_i)\le c\,\Pr(\text{some bidder values item 1})=c\,\varrho_n$.
+\end{proof}
+
+This argument needs a valuation and a request that are random together. It says nothing about shares for known values, and for monotone submodular valuations the limit is false there. For private submodular values and a huge number of bidders the companion paper obtains $1-\frac1e+10^{-100}$ \cite[Theorem 3]{Stone}. Its auction also limits how often a bidder repeats a request, which the optimal allocation allows and the relaxation $\EA$ does not.
+
+\begin{corollary}[Two submodular bidders with known values]\label{cor:two}
+Let there be two bidders, let all items have one copy, and let the valuations be monotone submodular with values in $[0,1]$ and commonly known to the bidders, but not to the auctioneer. For every $0<d\le1$ there is an auction that does not depend on the valuations, has $2^{O(m\log(m/d)+m)}$ bids per bidder and properties (1)--(3) of Theorem~\ref{thm:main}, and has expected welfare at least $\frac{13}{17}\OPT-d$ at every $\eps$-approximate mixed Nash equilibrium, with $\eps=d^6/(2^{84}m^5)$.
+\end{corollary}
+\begin{proof}
+The two-sample rounding of Feige and Vondr\'ak \cite[Section 2]{FeigeVondrak10}, \cite[Section 5.2.5]{VondrakThesis07} has share $\frac{13}{17}$ for known values. They assume honest players, whose samples are independent as sets. Lemma~\ref{lem:two} in the appendix shows that regular tuples suffice. Use Theorem~\ref{thm:main}(b) with $n=s=2$.
+\end{proof}
+
+In the same setting simultaneous first-price auctions can have an equilibrium with only $\frac34\OPT$ (\cite[Theorem 3.4]{CKST13}; \cite{Stone} shows that this needs no third bidder). The companion paper has the factor $\frac{13}{17}$ with compulsory participation and fines that grow polynomially in $m$ and $\frac1d$. Corollary~\ref{cor:two} removes both.
+
+\section{Two further uses}\label{sec:further}
+
+In this section, too, every item has one copy and types are private and independent. The auctions are that of Theorem~\ref{thm:each} and a variant with a fee. So bidders may stay out, and utilities lie in $[-1,1]$ in expectation over the draw.
+
+\subsection{Items that few bidders want}
+
+If at most $D$ bidders want each item, one hopes for $\varrho_D$ in place of $\varrho_n$. If the auctioneer knows who wants what, it is enough to ignore all other requests. It can also do without this knowledge. Change the auction of Corollary~\ref{cor:xos} in one place: every requested item costs a fee of $\frac d{16m}$ on top of its price.
+
+\begin{theorem}[Few bidders per item]\label{thm:few}
+For all $n\ge2$, $m\ge1$ and $0<d\le1$ there is a randomized one-shot auction that depends only on $(n,m,d)$, has the properties of the auction in Theorem~\ref{thm:each} concerning the number of bids, staying out, utilities and money from outside, and has the following property with $\eps=d^{11}/(2^{77}n^{18}m^{13})$. Let $2\le D\le n$. Suppose that all items have one copy, that types are independent, and that all valuations are XOS with values in $[0,1]$. Suppose that there are fixed sets $N_i\subseteq[m]$ with $v_i(S;t_i)=v_i(S\cap N_i;t_i)$ for all $S$ and all types $t_i$, and that every item lies in at most $D$ of the sets $N_i$. Then every $\eps$-equilibrium has expected welfare at least $\varrho_D\OPT-d$.
+\end{theorem}
+
+The auction is the same for all $D$ and all sets $N_i$, and the auctioneer knows neither. The proof is in Section~\ref{sec:fee}.
+
+\emph{What was known.} Christodoulou, Koutsoupias, Kov\'acs and Vlachos \cite[Theorems 26 and 27]{CKKV26} obtain the factor $\varrho_D$ for honest XOS bidders when the at most $D$ bidders of each item are known, and show that no protocol with subexponential communication does better. New is that the factor holds at every approximate equilibrium and without knowing the sets $N_i$. By the same limit it is the best constant:
+
+\begin{proposition}[Knowing who wants what does not help]\label{prop:fewcap}
+Fix $n\ge D\ge2$, $b$ and $d\ge0$ with $b-\frac dD>\varrho_D$. For each $m$ let an auction be given as in Theorem~\ref{thm:cap} below. It may depend on $D$ and on the sets $N_i$. Suppose that it guarantees $b\,\OPT-d$ at every $\eps_m$-approximate mixed Nash equilibrium, for all commonly known valuations that satisfy the conditions of Theorem~\ref{thm:few}. If $u_m/\eps_m\le2^{o(m)}$, then $N_m\ge2^{2^{\Omega(m)}}$ for all large $m$.
+\end{proposition}
+
+This is proved at the end of Appendix~\ref{sec:capproof}. It is a statement for $m\to\infty$, and at a fixed $d$ the two sides differ by $\frac dD$. So it says that no larger constant is possible as $d\to0$.
+
+Two examples explain the design.
+
+\begin{example}[The fee is needed]\label{ex:fee}
+Take the auction of Corollary~\ref{cor:xos}, without the fee, and one item. Bidders 1 and 2 value it at 1 with probability $\frac x2$ each, and at 0 otherwise, where $\frac x2$ is on the grid. The other $n-2$ bidders value it at 0, so $D=2$. Let bidders 1 and 2 request the item when they value it, and let each of the others request it with probability $\frac{1-x}{n-2}$, rounded down to the grid. All prices are 0, and all guesses are the averages. A bidder who values the item announces a best reply among the announcements that surely pass the test, and all others announce their averages. The best replies exist, in mixed strategies, since they concern a finite game between bidders 1 and 2. This is an exact equilibrium: the requests sum to at most 1, so price 0 is best for the bidder who sets prices; requests are free; and a bidder who fails the test loses its award and pays a fine. For large $n$ the welfare tends to $x\bigl(1-(1-\frac x2)^2e^{-(1-x)}\bigr)$ by \eqref{eq:win}, and $\OPT=x-\frac{x^2}4$. For $x$ near $0.259$ the ratio is about $0.683$, and the welfare is about $\frac34\OPT-0.0162$. With $q$ items, a separate pair of bidders for each and the same others for all of them, the shortfall is $q$ times as large. So the guarantee $\frac34\OPT-d$ fails for $d<0.0162\,q$ and large $n$. With the fee, a request for an item that a bidder does not want costs it money, unless its payment has already reached the cap. In this example values are private. We do not know whether commonly known values need the fee.
+\end{example}
+
+\begin{example}[At most $D$ bidders, not $D$ on average]\label{ex:average}
+Take one item and $n\ge3$ bidders who value it at 1 with probability $\frac2n$ each, independently, and at 0 otherwise. So two bidders want it on average, but all $n$ may want it. In the auction of Theorem~\ref{thm:few} the item goes only to bidders who request it. At every $\eps$-equilibrium the expected number of requests is at most $1+2L$ by step (e) in Section~\ref{sec:fee}, where $L=\frac d{64n^2}$. Let $c_i\le\frac2n$ be the probability that $i$ values and requests the item. As $\ln(1-c)$ is concave, the welfare is at most
+\[1-\prod_i(1-c_i)\ \le\ 1-\Bigl(1-\frac2n\Bigr)^{(1+2L)n/2},\qquad\text{while}\quad\OPT=1-\Bigl(1-\frac2n\Bigr)^n .\]
+For $n\to\infty$ and $d\to0$ the ratio tends to $(1-e^{-1})/(1-e^{-2})=0.7311\ldots<\frac34$. This is a limit of this auction. We do not claim it for all simple auctions.
+\end{example}
+
+\emph{Comparison with first-price auctions.} Let $n'=n$ if $n$ is even and $n'=n-1$ if $n$ is odd. The companion paper has two commonly known XOS bidders with $\OPT=2$ and an equilibrium of simultaneous first-price auctions, under every rule for ties, with welfare less than $0.7335\,\OPT$ \cite[Theorem 2 and its proof]{Stone}. Put $\frac{n'}2$ copies of it side by side, with separate items and separate pairs of bidders, and add a bidder with value zero if $n$ is odd. Then $\OPT=n'$, at most two bidders want each item, and the ratio is the same. If $d\le1$ and $d<0.0165\,n'$, then on this instance \emph{every} $\eps$-equilibrium of the auction of Theorem~\ref{thm:few} has more welfare than that first-price equilibrium. So for $D=2$ and every $n\ge2$ the worst case of our auction is at least $\frac34$, up to $d$, and that of first-price auctions is at most $0.7335$. This compares worst cases and not each instance. First-price bids here are real numbers. On a fine enough finite grid the same bids, rounded up, are an approximate equilibrium with almost the same welfare. Our loss $d$ is additive: if $\OPT$ is far below $d$, we guarantee nothing, and first-price auctions still guarantee $(1-\frac1e)\OPT$ \cite{SyrgkanisTardos13}.
+
+\subsection{Bidders with complements}
+
+Let $k\ge1$. A valuation $v$ is \emph{MPH-$k$} \cite{MPH15} if $v(S)=\max_l\sum_{e\subseteq S}w_l(e)$ with finitely many weight functions $w_l\ge0$ on the nonempty sets $e\subseteq[m]$ with $|e|\le k$. MPH-1 valuations are the XOS valuations, and for $k\ge2$ items can be complements. Let
+\[\beta_2=\frac{1-e^{-2}}2=0.4323\ldots\]
+
+\begin{corollary}\label{cor:mph}
+Let $k\ge2$, and let $\V$ be the class of MPH-$k$ valuations with values in $[0,1]$. For every $0<d\le1$ there is a rounding for which the auction of Theorem~\ref{thm:each} has expected welfare at least $\beta\,\OPT-d$ at every $\eps$-equilibrium, with $\eps=d^{11}/(2^{72}n^{17}m^{13})$, for all $n\ge2$ and all independent priors on $\V$, where $\beta=\frac1{k+1}$ for every $k$, $\beta=\beta_2$ for $k=2$, and $\beta$ is the second row of Table~\ref{tab:mph} for $3\le k\le10$.
+\end{corollary}
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccccccccc@{}}\toprule
+$k$&2&3&4&5&6&7&8&9&10\\\midrule
+random order, $\frac1{k+1}$&.3333&.2500&.2000&.1667&.1429&.1250&.1111&.1000&.0909\\
+time rule&.4323&.3110$^*$&.2376$^*$&.1914$^*$&.1600$^*$&.1374$^*$&.1202$^*$&.1068$^*$&.0961$^*$\\
+limit, Proposition~\ref{prop:cap}&.4323&.3167&.2454&.1987&.1663&.1427&.1250&.1111&.1000\\
+first-price, proved in \cite{MPH15}&.3069&.1891&.1370&.1074&.0884&.0751&.0653&.0577&.0518\\\bottomrule
+\end{tabular}
+\caption{Shares for bidders with MPH-$k$ valuations and any number of bidders. Entries marked $^*$ are computer-assisted and rounded down: a valid inequality was evaluated in double precision, without interval arithmetic. The value for $k=2$ rests on a small computation, given below. The other rows are formulas, rounded.}\label{tab:mph}
+\end{table}
+
+\emph{What this does and does not say.} At every Bayes--Nash equilibrium simultaneous first-price auctions guarantee the share $1-(k-1)\ln\frac k{k-1}$, about $\frac1{2k}$, by the proof of \cite[Theorem 2.4]{MPH15}. So for $2\le k\le10$ our auction has the better \emph{proved} guarantee, up to $d$. This is not a separation: we do not show that first-price auctions are worse. Relaxation and rounding has been used for these bidders before: D\"utting, Kesselheim and Tardos \cite[Theorem 6]{DKT} obtain a price of anarchy of $O(k^2)$ from the rounding in \cite{MPH15}, in a mechanism where bidders report valuations. For $k=2$ the published results leave their share between $0.3069$ and $1-\frac1e=0.6321\ldots$; the upper number holds because XOS valuations are MPH-2 \cite[Theorem 3.4]{CKST13}. Their guarantee also covers correlated equilibria and has no additive loss. Simultaneous second-price auctions have a larger number under an extra assumption: at equilibria \emph{without overbidding} they guarantee $\frac12$ for all monotone valuations \cite[Section 6.3]{SyrgkanisThesis14}, but such equilibria need not exist \cite[Section 6.2]{SyrgkanisThesis14}.
+
+It is enough to keep small sets together. This is \cite[Lemma 6.4]{EFNTW}, and the argument is already in the proof of \cite[Proposition 3.2]{MPH15}:
+
+\begin{lemma}[After {\cite[Lemma 6.4]{EFNTW}}]\label{lem:edge}
+Suppose that for every feasible table, every bidder $i$ with any fixed request $S$, and every $e\subseteq S$ with $1\le|e|\le k$, the rounding gives all of $e$ to $i$ with probability at least $\beta$, when the requests of the others are as in Definition~\ref{def:share}. Then it has share $\beta$ for every request, for MPH-$k$ valuations.
+\end{lemma}
+\begin{proof}
+Let $l$ attain the maximum in $v(S)$. Then $\E v(W_i)\ge\sum_{e\subseteq S}w_l(e)\Pr(e\subseteq W_i)\ge\beta\,v(S)$.
+\end{proof}
+
+\emph{Random order} \cite[Proposition 3.2]{MPH15}. Serve the bidders in a uniformly random order, and give each the items of its request that are left. Let $N$ be the number of rivals who request an item of $e$. Then $\E N\le\sum_{j\in e}\sum_lz_{l,j}\le k$, and $i$ comes before all of them with probability $\E\frac1{N+1}\ge\frac1{k+1}$. This rule does not use the averages.
+
+\emph{Time rule.} For $0\le x<\frac1k$ let $F(x)=-\frac1k\ln(1-kx)$, which is convex with $F(0)=0$. For $a\in(0,1]$ and $g\in[0,1)$ let
+\[\psi_a(g)=\max_V\ \Bigl[-\ln(1-ag-V)-(k-1)F\bigl(\tfrac V{k-1}\bigr)\Bigr],\qquad 0\le V\le1-a,\ V<\tfrac{k-1}k .\]
+The bracket increases in $V$ as long as $V<(k-1)ag$ and decreases afterwards, so the maximum is at $V=\min(1-a,(k-1)ag)$. If $(k-1)ag\le1-a$, which always holds for $a\le\frac1k$, then $\psi_a(g)=F(ag)$. Otherwise
+\begin{equation}\label{eq:psi}
+\psi_a(g)=-\ln(1-g)-C_a,\qquad C_a=\ln a-\tfrac{k-1}k\ln\tfrac{ka-1}{k-1},\qquad\frac{dC_a}{da}=\frac{a-1}{a(ka-1)}\le0 .
+\end{equation}
+So $\psi_a(g)$ is continuous, strictly increasing in $g$ and nondecreasing in $a$, and $\psi_a(0)=0$. Let $\psi_a(1)$ be the limit, possibly $\infty$. The rule is: each bidder $l$ draws one number $u_l$ uniformly from $[0,1]$, its \emph{time} at item $j$ is $\psi_a(u_l)/a$ with $a=z_{l,j}$, and $j$ goes to the requester with the smallest time.
+
+\begin{lemma}\label{lem:time}
+Let $r\le k$, $a_1,\dots,a_r\in(0,1]$ and $g_1,\dots,g_r\in[0,1]$. Let $S$ be a random set with $\Pr(j\in S)=a_j$ for $j\le r$, and let $u$ be uniform on $[0,1]$ and independent of $S$. Then
+\[\Pr(\text{some }j\le r\text{ has }j\in S\text{ and }u\le g_j)\ \le\ 1-\exp\Bigl(-\sum_{j\le r}\psi_{a_j}(g_j)\Bigr).\]
+\end{lemma}
+\begin{proof}
+By continuity let all $g_j<1$. Given $u$, the probability is at most $\min(1,\sum_{j:\,g_j\ge u}a_j)$. Order the indices by decreasing $g_j$ and choose $c_j\le a_j$ greedily in this order, with $\sum_jc_j\le1$ as large as possible. Integrating over $u$, the left side is at most $Q=\sum_jc_jg_j<1$. Since $\psi$ is nondecreasing in $a$, it suffices to show $-\ln(1-Q)\le\sum_j\psi_{c_j}(g_j)$, where indices with $c_j=0$ are dropped.
+
+For $\theta\ge1$ let $M=\theta-1-\ln\theta$. Then $\theta x+\ln(1-x)\le M$ for all $x<1$, with equality at $x=1-\frac1\theta$, so $-\ln(1-Q)=\sup_{\theta\ge1}(\theta Q-M)$. Fix $\theta$. For $0\le w\le\frac1k$ let $B(w)=\sup\{\theta x-F(x):0\le x\le w,\,x<\frac1k\}$. This is concave and nondecreasing, $B(0)=0$ and $B(\frac1k)=\frac Mk$. Let $\Phi(a)=B(a)$ for $a\le\frac1k$ and $\Phi(a)=M-(k-1)B\bigl(\frac{1-a}{k-1}\bigr)$ for $a\ge\frac1k$; both give $\frac Mk$ at $\frac1k$.
+
+\emph{We have $\theta ag-\psi_a(g)\le\Phi(a)$.} For $a\le\frac1k$ this holds since $\psi_a(g)=F(ag)$. For $a>\frac1k$ and every admissible $V$,
+\[\theta ag-\psi_a(g)\le\theta ag+\ln(1-ag-V)+(k-1)F\bigl(\tfrac V{k-1}\bigr)\le M-(k-1)\bigl[\theta\tfrac V{k-1}-F\bigl(\tfrac V{k-1}\bigr)\bigr].\]
+Take the infimum over $V\le1-a$.
+
+\emph{We have $\sum_j\Phi(c_j)\le M$.} The function $\Phi$ is nondecreasing, concave on $[0,\frac1k]$ and convex on $[\frac1k,1]$. If two of the $c_j$ exceed $\frac1k$, move mass from the smaller to the larger until the smaller is $\frac1k$. By convexity the sum does not fall. So at most one of them, say $c_1$, exceeds $\frac1k$. If none does, the sum is at most $k\Phi(\frac1k)=M$. Otherwise, by concavity and $B(0)=0$, the others give at most $(k-1)B\bigl(\frac{1-c_1}{k-1}\bigr)=M-\Phi(c_1)$.
+
+Together $\theta Q-M\le\sum_j\psi_{c_j}(g_j)$ for every $\theta\ge1$.
+\end{proof}
+
+\begin{proposition}\label{prop:time}
+For $k\ge2$ the time rule has for every request, for MPH-$k$ valuations, the share
+\[\beta_k=\inf_{y\in(0,1)^k}\int_0^1\exp\Bigl(-\sum_{j=1}^k\Lambda_{y_j}(u)\Bigr)du,\qquad\Lambda_a(u)=\frac{1-a}a\,\psi_a(u).\]
+For $k=2$ this is $\frac{1-e^{-2}}2$.
+\end{proposition}
+\begin{proof}
+Fix the request $S$ of bidder $i$, a set $e\subseteq S$ with $1\le|e|\le k$, and $u_i=u\in(0,1)$. Let $t_j$ be the time of $i$ at $j$. Rival $l$ takes an item of $e$ only if it requests some $j\in e$ with $\psi_{z_{l,j}}(u_l)\le z_{l,j}t_j$, that is, $u_l\le g_j$ for a number $g_j$ with $\psi_{z_{l,j}}(g_j)\le z_{l,j}t_j$. By Lemma~\ref{lem:time} it takes none with probability at least $\exp(-\sum_{j\in e}z_{l,j}t_j)$. Rivals are independent, so $i$ gets all of $e$ with probability at least
+\[\exp\Bigl(-\sum_{j\in e}t_j\sum_{l\ne i}z_{l,j}\Bigr)\ge\exp\Bigl(-\sum_{j\in e}(1-z_{i,j})t_j\Bigr)=\exp\Bigl(-\sum_{j\in e}\Lambda_{z_{i,j}}(u)\Bigr).\]
+Average over $u$, use $\Lambda\ge0$ if $|e|<k$, and apply Lemma~\ref{lem:edge}.
+
+\emph{The case $k=2$.} As $a\to0$, $\Lambda_a(u)\to u$, so $\beta_2\le\int_0^1e^{-2u}du$. For the other direction use Jensen's inequality for the density proportional to $e^{-2u}$. It gives
+\[\int_0^1e^{-\Lambda_{y_1}-\Lambda_{y_2}}du\ \ge\ \frac{1-e^{-2}}2\,\exp\Bigl(-\frac{2}{1-e^{-2}}\bigl(I(y_1)+I(y_2)\bigr)\Bigr),\qquad I(a)=\int_0^1e^{-2u}\bigl(\Lambda_a(u)-u\bigr)du .\]
+So it suffices that $I(a)\le0$ for $0<a<1$.
+
+Let $a\le\frac12$ and $x=2a$. Then $\Lambda_a(u)=(1-\frac x2)\sum_{r\ge1}x^{r-1}\frac{u^r}r$. With $M_r=\int_0^1u^re^{-2u}du$ we get $I(a)=\sum_{r\ge2}\delta_rx^{r-1}$, where $\delta_r=\frac{M_r}r-\frac{M_{r-1}}{2(r-1)}$. Integration by parts gives $2M_r=rM_{r-1}-e^{-2}$, hence $\delta_r=\frac{r-2}{2(r-1)}M_{r-1}-\frac{e^{-2}}{2r}$. So $\delta_2=-\frac{e^{-2}}4$. From $M_r\le M_{r-1}$ we get $M_{r-1}\le\frac{e^{-2}}{r-2}$ for $r\ge3$, so $\delta_r\le\frac{e^{-2}}2\bigl(\frac1{r-1}-\frac1r\bigr)$. These bounds are positive and sum to $\frac{e^{-2}}4$. Therefore $I(a)\le\frac{e^{-2}}4(x^2-x)\le0$.
+
+Let $a\ge\frac12$. With $J(a)=\int_0^1e^{-2u}\psi_a(u)du$ we need
+\[\frac{1-a}aJ(a)\ \le\ \int_0^1ue^{-2u}du=\frac{1-3e^{-2}}4=0.14849\ldots\] Since $J$ is nondecreasing, on an interval $[a_0,a_1]$ the left side is at most $\frac{1-a_0}{a_0}J(a_1)$. For the intervals with endpoints $.5$, $.52$, $.54$, $.56$, $.58$, $.6$, $.64$, $.7$, $1$ this number is at most $.1426$, $.1442$, $.1430$, $.1399$, $.1355$, $.1350$, $.1237$, $.1069$. These are upper Riemann sums with $20{,}000$ cells in $u$, computed in double precision; in the last cell we use $\psi_a(u)\le-\ln(1-u)$ and integrate. The smallest margin is $0.0042$. A separate run in interval arithmetic with $2{,}000$ cells confirms the eight inequalities with margin at least $0.0040$.
+\end{proof}
+
+For $k\ge3$ we bound $\beta_k$ from below by $\int_0^1e^{-h}\ge\exp\bigl(-\int_0^1q\ln q-\int_0^1qh\bigr)$, which holds for every density $q$ by Jensen's inequality. With a piecewise constant $q$ found by computer and upper sums for $\sup_a\int q\Lambda_a$ this gives the marked entries. The short script comes with the paper, as does one for the constants of Theorem~\ref{thm:few}.
+
+\subsection{The limit for bidders with complements}
+
+Let
+\[U(n,k)=\frac1n\sum_{r=0}^{n-1}\Bigl(1-\frac1n\Bigr)^{kr}=\frac{1-(1-\frac1n)^{kn}}{n\bigl(1-(1-\frac1n)^k\bigr)},\qquad\text{so}\quad U(n,1)=\varrho_n,\quad\lim_{n\to\infty}U(n,k)=\frac{1-e^{-k}}k .\]
+
+\begin{proposition}[No rounding does better]\label{prop:cap}
+Let $n\ge2$ and $k\ge1$. There are $n$ commonly known MPH-$k$ valuations with values in $[0,1]$ and requests whose averages form a feasible table, such that the requests have total expected value $n$ and every allocation has welfare at most $n\,U(n,k)$. So if a rounding has share $b$ for known values, for private values or for every request, for MPH-$k$ valuations and every number of items, then $b\le U(n,k)$, whatever the number $s$ of samples.
+\end{proposition}
+\begin{proof}
+Write $q=1-\frac1n$. Let $H\ge1$ and $\mu=Hn^{n-1}\ge k$. The items are the pairs $(w,h)\in\mathbb Z_n^n\times[H]$. For $c\in\mathbb Z_n$ let $B_{i,c}$ be the set of the $\mu$ items with $w_i=c$, and let $v_i(X)=\max_c\binom{|X\cap B_{i,c}|}k/\binom\mu k$. This is MPH-$k$. Let bidder $i$ request $B_{i,c}$ with probability $\frac1n$ for each $c$. All averages are $\frac1n$, and every request has value 1.
+
+Let $(X_i)$ be an allocation, let $c_i$ attain the maximum for bidder $i$, and put $x_i=|X_i\cap B_{i,c_i}|/\mu\in[0,1]$. The sets $B_{i,c_i}$ for $r$ different bidders fix different coordinates, so their union has exactly $n\mu(1-q^r)$ items. The $X_i$ are disjoint, so any $r$ of the numbers $x_i$ have sum at most
+\begin{equation}\label{eq:major}
+n(1-q^r)=\sum_{t=0}^{r-1}q^t .
+\end{equation}
+Order the bidders so that $x_1\ge\dots\ge x_n$, let $\omega_t=kx_t^{k-1}$, which does not increase in $t$, and $\omega_{n+1}=0$. By convexity $x^k-y^k\le kx^{k-1}(x-y)$ for $x,y\ge0$. So
+\begin{equation}\label{eq:abel}
+\sum_tx_t^k-\sum_tq^{k(t-1)}\le\sum_t\omega_t(x_t-q^{t-1})=\sum_r(\omega_r-\omega_{r+1})\sum_{t\le r}(x_t-q^{t-1})\le0 .
+\end{equation}
+Since $\binom{x\mu}k/\binom\mu k\le x^k$, the welfare is at most $\sum_tq^{k(t-1)}=n\,U(n,k)$.
+
+For the last claim let the tuple of bidder $i$ be $s$ independent copies of its request. The rounding outputs an allocation, so $b\,n\le n\,U(n,k)$.
+\end{proof}
+
+The limit holds for auctions as well, not only for those that come from a rounding.
+
+\begin{theorem}[No simple auction does better]\label{thm:cap}
+Fix $n\ge2$, $k\ge1$, $b$ and $d\ge0$ with $b-\frac dn>U(n,k)$. For each $m$ let a one-shot auction for $n$ bidders and $m$ items be given, deterministic or randomized, that is fixed before the valuations are known, has at most $N_m$ bids per bidder and has expected utilities in $[-u_m,u_m]$. Suppose that for all commonly known MPH-$k$ valuations with values in $[0,1]$ every $\eps_m$-approximate mixed Nash equilibrium has expected welfare at least $b\,\OPT-d$. If $u_m/\eps_m\le2^{o(m)}$, then $N_m\ge2^{2^{\Omega(m)}}$ for all large $m$, with a constant that depends on $n$, $k$ and $b-\frac dn-U(n,k)$.
+\end{theorem}
+
+The proof is in Appendix~\ref{sec:capproof}. It is a variation of the argument for XOS bidders, the case $k=1$, which goes back to Dobzinski, Nisan and Schapira \cite{DNS10} and Roughgarden \cite{Roughgarden14}; see \cite[Theorem 1(b)]{Stone}.
+
+\emph{In which sense $\beta_2$ is optimal.} Let $b>\beta_2$ and $d\ge0$. Since $U(n,2)+\frac dn\to\beta_2$, Theorem~\ref{thm:cap} applies for every sufficiently large fixed $n$: no sequence of auctions with $u_m/\eps_m\le2^{o(m)}$ and $N_m\le2^{2^{o(m)}}$ guarantees $b\,\OPT-d$ for $n$ MPH-2 bidders, not even for commonly known values, which are one-point priors. The auction of Corollary~\ref{cor:mph} guarantees $\beta_2\OPT-d$ for every $n$, with $u_m=1$, $\eps_m$ an inverse polynomial and $N_m=2^{O(m\log(nm/d))}$. So $\beta_2$ is the optimal factor for MPH-2 bidders if one guarantee has to hold for all $n$. We do not know the optimal factor for any fixed $n$. For $k\ge3$ our guarantee and the limit differ.
+
+\emph{Two bidders.} For $n=2$, giving everything to a random bidder guarantees $\frac12\OPT$, and for $k\ge2$ and $m\ge4$ no rounding has a larger share, whatever the number of samples: let one bidder have value 1 for each set that contains $\{1,2\}$ or $\{3,4\}$, the other for each set that contains $\{1,3\}$ or $\{2,4\}$, and let each request its two pairs with probability $\frac12$. Then the requests have total value 2 and $\OPT=1$. This example is due to Ezra, Feldman, Neyman, Talgam-Cohen and Weinberg \cite[Proposition 6.13]{EFNTW}. For auctions the limit is a little higher.
+
+\begin{proposition}[Two bidders]\label{prop:twocap}
+For $n=2$ Theorem~\ref{thm:cap} holds with $U(2,k)=\frac12+2^{-k-1}$ replaced by $\frac12+\frac1{2\binom{2k}k}$.
+\end{proposition}
+
+So the best factor for two MPH-2 bidders lies between $\frac12$ and $\frac7{12}$, and for two MPH-3 bidders between $\frac12$ and $\frac{21}{40}$, in the same asymptotic sense. The proof is in Appendix~\ref{sec:capproof}.
+
+\emph{Related roundings.} The constant $\frac{1-e^{-k}}k$ is known from hypergraph matching, where each edge is requested independently with a known probability: for $k=2$ from Guruganesh and Lee \cite{GuruganeshLee17}, and for every $k$ from Brubach, Sankararaman, Srinivasan and Xu \cite[Lemma 8]{BSSX20}; see also Sergeev \cite{Sergeev24}. Here a bidder requests many sets at once, and only the averages of single items are known. For valuations given by a single hypergraph, without the maximum, a linear program can be rounded with the larger share $\frac1k$ \cite{ABDR12}. For an assignment problem with hyperedges and budgets, Cygan, Grandoni and Mastrolilli \cite{CGM13} have a $(k+1+\eta)$-approximation for every $\eta>0$.
+
+\section{The auction}\label{sec:mech}
+
+Each bidder makes two kinds of request. A \emph{test request} $R_i$ is served rarely, but then in full and at posted prices. A \emph{rounding request} $S_i$ enters $\R$. One request cannot do both jobs here: if the share holds only on average over a bidder's own requests, the rounding may treat one particular request badly, and the bidder would avoid it (Example~\ref{ex:one}). Test requests solve the relaxation. It remains to make $S_i$ look like $R_i$, item by item. A neighbour polices this with the following bet.
+
+\subsection{Bets}
+
+For $a\in[0,1]^m$, functions $h=(h_1,\dots,h_m)$ with $h_j:\{0,1\}^s\to[0,1]$, and a tuple $S$, put
+\[\psi(h,a;S)=\max\Bigl(-1,\ \min\bigl(1,\textstyle\sum_jh_j(S[j])\bigr)-\sum_j\E_{\beta_{a_j}}h_j\Bigr).\]
+So $h_j$ is a price list for item $j$. The bidder pays by the lists, at most 1 in total, and gets back what a regular tuple would pay on average without the cap. We write $|\cdot|_1$ for the sum of absolute values and $|h-h'|_\infty$ for the largest difference of two entries.
+
+\begin{lemma}[Bets]\label{lem:bet}
+\emph{(i)} $-1\le\psi\le1$, and $\psi(0,a;S)=0$.
+
+\emph{(ii)} If $S$ is $a$-regular, then $\E\psi(h,a;S)\le0$ for every $h$.
+
+\emph{(iii)} $|\psi(h,a;S)-\psi(h',a';S)|\le2m|h-h'|_\infty+s|a-a'|_1$.
+
+\emph{(iv)} Let $S$ be a random tuple and $a\in[0,1]^m$. There are an $a$-regular tuple $S'$ on an extension of the probability space and lists $h$ with $\Pr(S'\ne S)\le\E\psi(h,a;S)$.
+\end{lemma}
+\begin{proof}
+(i) is clear. (ii) Let $q=\sum_j\E_{\beta_{a_j}}h_j$. If $q\le1$, then $\min(1,\cdot)-q\ge-1$, so $\psi\le\sum_jh_j(S[j])-q$, which has mean 0. If $q>1$, then $\psi\le\max(-1,1-q)<0$.
+
+(iii) The maps $\max(-1,\cdot)$ and $\min(1,\cdot)$ are 1-Lipschitz. A change of $h$ moves each of the two sums by at most $m|h-h'|_\infty$. The distributions $\beta_x$ and $\beta_{x'}$ have total variation distance at most $s|x-x'|$, and $0\le h_j\le1$.
+
+(iv) Let $\mu$ be the distribution of $S$. Consider the linear program
+\[\max\sum_\sigma k(\sigma)\quad\text{subject to}\quad0\le k(\sigma)\le\mu(\sigma),\qquad\sum_{\sigma:\,\sigma[j]=c}k(\sigma)\le\beta_{a_j}(c)\]
+for all tuples $\sigma$, all $j\in[m]$ and all $c\in\{0,1\}^s$. Here $k(\sigma)$ is the mass of $\sigma$ that we keep. Let $k$ be optimal and $\alpha=1-\sum_\sigma k(\sigma)$. Keep $S=\sigma$ with probability $k(\sigma)/\mu(\sigma)$. Otherwise, which has probability $\alpha$, draw the items independently, $S'[j]=c$ with probability $\alpha^{-1}\bigl(\beta_{a_j}(c)-\sum_{\sigma[j]=c}k(\sigma)\bigr)$. These numbers are nonnegative and sum to 1 over $c$, and $S'$ is $a$-regular. So $\Pr(S'\ne S)\le\alpha$.
+
+The dual program minimizes $\sum_\sigma\mu(\sigma)u(\sigma)+\sum_j\E_{\beta_{a_j}}h_j$ over $u,h\ge0$, subject to the condition that $u(\sigma)+\sum_jh_j(\sigma[j])\ge1$ for all $\sigma$. For given $h$ the best $u(\sigma)$ is $1-\min(1,\sum_jh_j(\sigma[j]))$. Hence there is $h\ge0$ with
+\[1-\alpha=1-\E\min\bigl(1,\textstyle\sum_jh_j(S[j])\bigr)+\sum_j\E_{\beta_{a_j}}h_j .\]
+Replacing $h_j$ by $\min(h_j,1)$ does not change the first expectation and does not increase the last sum, so we may take $h_j\le1$. Therefore $\alpha=\E\bigl[\min(1,\sum_jh_j(S[j]))-\sum_j\E_{\beta_{a_j}}h_j\bigr]\le\E\psi(h,a;S)$. Conversely $\E\psi(h,a;S)\le\Pr(S'\ne S)$ for all lists $h$ and every $a$-regular $S'$, by (ii) and because two values of $\psi(h,a;\cdot)$ differ by at most 1. So the best bet wins exactly the smallest possible probability of a change.
+\end{proof}
+
+\subsection{Rules}
+
+Given $(n,m,s,d)$ let
+\begin{equation}\label{eq:par}
+\begin{gathered}
+\rho=\tfrac54,\quad\phi=\tfrac14,\quad\lambda=\frac d{16nm},\quad\omega=\frac d{32sn^2m},\quad\tau=\frac d{2^7n^2m},\quad\gamma=\frac d{4n},\\
+\frac1\nu=\Bigl\lceil\frac{128sn^3m}d\Bigr\rceil,\quad\chi=\frac{\nu d}{2^{12}n^2m},\quad K=\frac1\nu\Bigl\lceil\frac{2^{11}nm}{d\chi}\Bigr\rceil,\quad\eps=\frac{d^6}{2^{68}s^2n^{14}m^5}.
+\end{gathered}
+\end{equation}
+The \emph{grid} is the set of multiples of $1/K$. It contains $1$ and $\nu$.
+
+\emph{Bids.} Bidder $i+1$ (bidder 1 if $i=n$) is the \emph{guesser} of bidder $i$. A bidder stays out or takes part. If bidder $i$ takes part, it submits a test request $R_i\subseteq[m]$, a tuple $S_i$ of $s$ subsets of $[m]$, and an announcement $A_i\in[0,1]^m$ about $R_i$. Its guesser, if taking part, submits a guess $G_i\in[0,1]^m$ of the indicator vector of $R_i$ and price lists $h_i$ with $2^sm$ entries in $[0,1]$. Bidder 1 also submits prices $p\in[0,2]^m$, and bidder 2 a guess $\pi\in[0,2]^m$ of $p$. All numbers are on the grid. If a bidder stays out, its sets are empty and its numbers are~0. A bidder has at most $1+2^{(s+1)m}(2K+1)^{(2^s+3)m}$ bids, which is the bound in the theorem.
+
+\emph{Test.} Bidder $i$ \emph{fails} if it and its guesser take part and $|A_{i,j}-G_{i,j}|>\chi$ for some $j$.
+
+\emph{Table.} For each pair $(i,j)$ a shift $\zeta$ is drawn uniformly from the multiples of $1/K$ in $[0,\nu)$, independently. For $x\in[0,1]$ let $\lceil x\rceil_\zeta$ be the smallest element of $\zeta+\nu\mathbb Z$ that is larger than $x$. So $x<\lceil x\rceil_\zeta\le x+\nu$. The table is $z_{i,j}=(1-\omega)\lceil A_{i,j}\rceil_\zeta$. Its entries lie in $(0,1)$, since $\nu<\omega$.
+
+\emph{Allocation.} With probability $\lambda$ there is a \emph{test round}: a uniformly random bidder $i$ receives all of $R_i$, and nobody else receives anything. Otherwise there is a \emph{rounding round}: if $z$ is feasible, the items are awarded by $\R(z;S_1,\dots,S_n)$, else not at all. In the rounding round the awards of bidder $i$ are withheld if it stays out, if its guesser stays out, or if it fails; nobody else gets them.
+
+\emph{Payments.} They depend on the bids only, and only bidders who take part pay or receive anything.
+\begin{itemize}
+\item[(P1)] Bidder $i\ge2$ pays $\frac\lambda n\sum_{j\in R_i}p_j$. Bidder 1 pays $\frac\lambda n\sum_{j\in R_1}\pi_j$.
+\item[(P2)] The guesser of $i$ pays $\tau\sum_j(G_{i,j}-1[j\in R_i])^2$, also if $i$ stays out. Bidder 2 also pays $\tau\sum_j(\pi_j-p_j)^2$.
+\item[(P3)] Bidder 1 receives $\tau\sum_jp_j\bigl(G_{1,j}+|\{l\ge2:j\in R_l\}|-\kappa_j\bigr)$.
+\item[(P4)] Suppose $i$ and its guesser take part, and let $\psi_i=\psi(h_i,A_i;S_i)$. The guesser receives $\rho\psi_i$. Bidder $i$ pays $\rho\psi_i$ if it passes, and $\phi+\rho\max(\psi_i,0)$ if it fails.
+\item[(P5)] Every bidder who takes part receives a bonus $\gamma$.
+\end{itemize}
+
+\emph{Properties (1)--(3).} Staying out is a bid. A bidder gains at most $1$ in value, $\rho$ as a policed bidder, $\rho$ as a guesser, $\gamma\le\frac18$, and $2\tau nm\le\frac1{128}$ from (P3). This is less than 4. It loses at most $\phi+\rho$ as a policed bidder, $\rho$ as a guesser, $\frac{2\lambda m}n\le\frac1{32}$ in (P1), $5\tau m\le\frac5{512}$ in (P2) and $2\tau nm\le\frac1{128}$ in (P3). This is less than 3. In (P4) bidder $i$ always pays at least what its guesser receives. So the auction pays out at most $n\gamma+2\tau nm\le\frac d4+\frac d{64n}<\frac d3$ more than it collects.
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+It remains to prove property (4). Fix priors and an $\eps$-equilibrium. Let $y_{i,j}=\Pr(j\in R_i)$, over types and mixed strategies, where $R_i=\emptyset$ if $i$ stays out. Let $\hat y_i$ be $y_i$ rounded to the nearest grid points, $T_j=\sum_iy_{i,j}$ and $V=\sum_i\E v_i(R_i)$. Bids of different bidders are independent. The parts of one bidder's bid may depend on each other and on its type.
+
+\emph{What a part of a bid does to its author.} In each step below one bidder changes one part of its bid, or the pair $(S_i,A_i)$, or switches from staying out to a complete bid. From the rules:
+\begin{itemize}
+\item[(C1)] $R_i$ affects $i$ only through its own test round and (P1), by $\frac\lambda n\bigl(v_i(R_i)-\sum_{j\in R_i}\hat p_j\bigr)$ in expectation over the draw, where $\hat p=p$ for $i\ge2$ and $\hat p=\pi$ for $i=1$. The price $\hat p$ is submitted by another bidder. In (P2) $R_i$ concerns only the guesser's fine, and (P3) contains $G_1$ and not $R_1$.
+\item[(C2)] $(S_i,A_i)$ affects $i$ only through its award in the rounding round and its payment in (P4).
+\item[(C3)] $G_i$ affects the guesser of $i$ only through its fine. It can make $i$ fail. But then the awards of $i$ go to nobody else, and the guesser still receives $\rho\psi_i$. The income (P3) of bidder 1 contains $G_1$, which bidder 2 submits.
+\item[(C4)] $h_i$ affects the guesser of $i$ only through its receipt $\rho\psi_i$.
+\item[(C5)] $p$ affects bidder 1 only through (P3), and $\pi$ affects bidder 2 only through its fine.
+\end{itemize}
+This also holds for $n=2$, where each bidder is the guesser of the other.
+
+\emph{Error terms.} Put
+\begin{gather*}
+g^2=\frac\eps\tau+\frac m{4K^2},\quad q_0=\frac{4g^2}{\chi^2},\quad\delta_0=\frac{2\eps}\gamma,\quad b_0=4\eps+\frac{8m\chi}\nu+10sm\chi+17q_0,\quad r=\sqrt m\,g+m\delta_0,\\
+e_0=n(\delta_0+3b_0)+\frac{2nm\chi}\nu,\qquad e_1=4r+n\delta_0+\frac{n^2\eps}\lambda+\frac\eps\tau,\qquad e_2=\frac mK+2\delta_0+2sm\chi+4b_0+\eps,\\
+e_3=5e_2+10sm\chi+25b_0+5\delta_0+4\eps,\qquad e_4=\eps+\rho\Bigl(e_2+\frac{sm}{2K}+2sm\chi+5b_0+\delta_0\Bigr).
+\end{gather*}
+
+\emph{Their size.} We have $\frac{d}{256sn^3m}\le\nu\le\frac d{128sn^3m}=\frac\omega{4n}$, so $\chi\ge\frac{d^2}{2^{20}sn^5m^2}$ and $\frac\eps\tau=\frac{d^5}{2^{61}s^2n^{12}m^4}\le\frac{\chi^2d}{2^{21}n^2}$. Also $\frac1K\le\frac{d\chi\nu}{2^{11}nm}$, so $\frac m{4K^2}$ is at most $\frac{\chi^2d}{2^{21}n^2}$ too, and $g^2\le\frac{\chi^2d}{2^{20}n^2}$. Hence
+\[q_0\le\frac d{2^{18}n^2},\qquad g\le\frac\chi{2^{11}},\qquad\delta_0=\frac{8n\eps}d=\frac{d^5}{2^{65}s^2n^{13}m^5},\qquad sm\chi=\frac{s\nu d}{2^{12}n^2}\le\frac d{2^{22}n^2}.\]
+Since $\frac{8m\chi}\nu=\frac d{2^9n^2}$, we get $b_0\le\frac d{2^8n^2}$. Then $r\le\frac{m\chi}{2^{10}}\le\frac\omega8$, and
+\begin{equation}\label{eq:sizes}
+e_0\le\frac d{2^6n},\qquad e_1\le\frac d{2^{19}},\qquad e_2\le\frac{4.01\,d}{2^8n^2},\qquad e_3\le\frac{46\,d}{2^8n^2},\qquad e_4\le\frac d{20n^2}.
+\end{equation}
+
+\step{Step 1: guesses.} \emph{For every $i$, $\E\bigl[1[\text{the guesser of $i$ takes part}]|G_i-y_i|^2\bigr]\le g^2$. With probability at least $1-q_0$ the guesser of $i$ stays out or $|G_{i,j}-\hat y_{i,j}|\le\chi$ for all $j$; otherwise we say that the guess is} off. \emph{The first bound also holds for $\pi$ and $\bar p=\E p$ in place of $G_i$ and $y_i$.}
+
+By (C3) the guesser can use $\hat y_i$ whenever it takes part, and only its fine changes. As $G_i$ and $R_i$ are independent, the fine falls by at least $\tau$ times the expectation minus $\tau\frac m{4K^2}$. Chebyshev's inequality and $\frac1{2K}\le\frac\chi2$ give the second claim. The argument for $\pi$ is the same.
+
+\step{Step 2: participation.} \emph{Each bidder stays out with probability at most $\delta_0$.}
+
+Consider the \emph{safe bid} of bidder $i$: take part, $R_i=\emptyset$, $A_i=\hat y_i$, a random $\hat y_i$-regular tuple $S_i$ that is independent of everything else, and zeros for all other numbers. As a guesser it has $h=0$ and receives $0$ in (P4). By Lemma~\ref{lem:bet}(ii) the payment $\rho\psi_i$ has mean at most 0 for all lists of its guesser. If $i$ fails, it pays at most $\phi+\rho\max(-\psi_i,0)\le2$ more, and by Step 1 it fails with probability at most $q_0$. Its fines in (P2) are at most $5\tau m$. Values are nonnegative. So every type earns at least $\gamma-2q_0-5\tau m\ge\frac\gamma2$ with the safe bid. If $i$ uses it whenever it would stay out, it gains at least $\frac\gamma2\Pr(i\text{ stays out})$, which is at most $\eps$.
+
+\step{Step 3: announcements.} \emph{Call $A_i$} far \emph{if $i$ takes part and $|A_{i,j}-\hat y_{i,j}|>2\chi$ for some $j$. Bidder $i$ fails with probability at most $b_0$, and $A_i$ is far with probability at most $2b_0$.}
+
+Let $i$ announce $\hat y_i$ whenever it takes part, and let it also replace $S_i$ by an independent $\hat y_i$-regular tuple if its original $A_i$ is far. By (C2) we have to compare its award and its payment (P4).
+\begin{itemize}
+\item \emph{The guesser stays out.} The awards of $i$ are withheld and (P4) does not apply, before and after.
+\item \emph{The guess is off.} Bidder $i$ had at most $1+\rho$ and now has at least $-\phi-\rho$. It loses at most 4, and this case has probability at most $q_0$.
+\item \emph{Otherwise}, $|G_i-\hat y_i|\le\chi$ in every coordinate, so $i$ now passes.
+ \begin{itemize}
+ \item If $A_i$ is far, $i$ failed before and had at most $-\phi$. Now its award is worth at least 0, and its payment has mean at most 0 for all lists of its guesser. It gains at least $\phi$ on average.
+ \item If $A_i$ is not far and $i$ failed, it had $-\phi-\rho\max(\psi_i,0)$. Now it has at least $-\rho\psi(h_i,\hat y_i;S_i)$. By Lemma~\ref{lem:bet}(iii) it gains at least $\phi-2\rho sm\chi$.
+ \item If $A_i$ is not far and $i$ passed, its payment rises by at most $2\rho sm\chi$. Its award changes only if $\lceil A_{i,j}\rceil_\zeta\ne\lceil\hat y_{i,j}\rceil_\zeta$ for some $j$. The shifts are independent of the bids and both numbers are on the grid, so this has probability at most $\frac{2m\chi}\nu$.
+ \end{itemize}
+\end{itemize}
+Therefore $\phi\Pr(i\text{ fails, the guess is not off})\le\eps+\frac{2m\chi}\nu+2\rho sm\chi+4q_0$. Multiply by 4 and add $q_0$ to get $b_0$. If $A_i$ is far, the guesser takes part and the guess is not off, then $i$ fails. The bid of the guesser is independent of $A_i$, so $\Pr(A_i\text{ far})(1-\delta_0-q_0)\le b_0$, and $\delta_0+q_0\le\frac12$.
+
+\emph{Consequence.} Let $\hat z_{i,j}=(1-\omega)\lceil\hat y_{i,j}\rceil_\zeta$ be the \emph{ideal table}. Except on an event of probability at most $e_0$, everybody takes part, nobody fails and $z=\hat z$. Indeed, if in addition no $A_i$ is far, a point of the shifted lattices lies in one of the $nm$ gaps between $A_{i,j}$ and $\hat y_{i,j}$ with probability at most $\frac{2nm\chi}\nu$.
+
+\step{Step 4: prices.} Let $\Delta_j=\E G_{1,j}+\sum_{l\ge2}y_{l,j}-\kappa_j$. By Steps 1 and 2, $\sum_j|\Delta_j-(T_j-\kappa_j)|\le\sqrt m\,g+m\delta_0=r$. By (C5) and independence the expected income (P3) is $\tau\sum_j\bar p_j\Delta_j$. Let $w\ge1-\delta_0$ be the probability that bidder 1 takes part, so $\bar p_j\le2w$. If it submits the price 2 where $\Delta_j>0$ and 0 elsewhere, whenever it takes part, its income is $\tau\sum_j2w\Delta_j^+$. All terms $2w\Delta_j^+-\bar p_j\Delta_j$ are nonnegative, so
+\begin{equation}\label{eq:price}
+0\le2w\Delta_j^+-\bar p_j\Delta_j\le\frac\eps\tau\ \text{ for every }j,\qquad\sum_j\bar p_j\Delta_j\ge-\frac\eps\tau .
+\end{equation}
+
+\step{Step 5: test requests are nearly feasible.} \emph{$T_j\le\kappa_j+\frac\omega4+r$ for every $j$.}
+
+Otherwise $\Delta_j>\frac\omega4$ for some $j$, and by \eqref{eq:price} $\bar p_j\ge2-2\delta_0-\frac{4\eps}{\tau\omega}\ge\frac{15}8$. By Steps 1 and 2, $\E\pi_j\ge(1-\delta_0)\bar p_j-g\ge\frac32$. So every bidder faces a mean price of at least $\frac32$ for $j$, independent of its request. If $i$ removes $j$ from $R_i$, it gains at least $\frac\lambda n\cdot\frac12y_{i,j}$ by (C1). Hence $T_j\le\frac{2n^2\eps}\lambda$ and $\Delta_j\le\frac{2n^2\eps}\lambda+r-1<0$, a contradiction.
+
+\step{Step 6: test requests solve the relaxation.} \emph{$V\ge\EA-e_1$.}
+
+Let $(Z_i)$ be feasible for the relaxation, $x_{i,j}=\Pr(j\in Z_i)$, and let $i$ use $Z_i$ in place of $R_i$ whenever it takes part. Its expected value of the test request becomes at least $\E v_i(Z_i)-\delta_0$, and its expected price at most $\sum_j\E\hat p_j\,x_{i,j}$. By (C1),
+\[\E v_i(R_i)\ \ge\ \E v_i(Z_i)+\sum_j\E\hat p_j\,(y_{i,j}-x_{i,j})-\delta_0-\frac{n\eps}\lambda .\]
+For $i=1$ we have $\E\hat p=\E\pi$, and $\sum_j|\E\pi_j-\bar p_j|\le\sqrt m\,g+2m\delta_0\le2r$. Sum over $i$. As $\bar p\ge0$ and $\sum_ix_{i,j}\le\kappa_j$, the prices contribute at least $\sum_j\bar p_j(T_j-\kappa_j)-2r\ge\sum_j\bar p_j\Delta_j-4r\ge-\frac\eps\tau-4r$. Take the supremum over $(Z_i)$.
+
+\step{Step 7: rounding requests are nearly regular.} \emph{For every $i$ there is a $\hat y_i$-regular tuple $S'_i$ with $\Pr(S'_i\ne S_i)\le e_3$. Moreover $\E\bigl[1[i\text{ and its guesser take part}]\,\psi_i\bigr]\ge-e_2$.}
+
+Take $S'_i$ and $h$ from Lemma~\ref{lem:bet}(iv) for $S=S_i$ and $a=\hat y_i$, and let $\alpha=\E\psi(h,\hat y_i;S_i)\in[0,1]$. So $\Pr(S_i'\ne S_i)\le\alpha$. We compare $\alpha$ with two deviations.
+
+\emph{The guesser} can submit $\hat h$, which is $h$ rounded to the grid, whenever it takes part. We have
+\[\E\bigl[1[i\text{ takes part}]\,\psi(\hat h,A_i;S_i)\bigr]\ \ge\ \alpha-\frac mK-2sm\chi-4b_0-\delta_0 .\]
+The terms come from rounding $h$, from replacing $\hat y_i$ by $A_i$ if $A_i$ is not far and if it is far, and from the event that $i$ stays out. The guesser takes part with probability at least $1-\delta_0$, independently. By (C4) its expected receipt is at most $\eps$ below its value with $\hat h$. So $\E\bigl[1[\text{both take part}]\psi_i\bigr]\ge\alpha-e_2$. This also shows the second claim.
+
+\emph{Bidder $i$} can replace $S_i$ by $S'_i$ whenever it takes part. Whether it fails does not change. The value of its award falls by at most $\Pr(S'_i\ne S_i)\le\alpha$. For all lists $h'$ of its guesser, by Lemma~\ref{lem:bet}(i)--(iii),
+\[\E\bigl[1[i\text{ takes part}]\,\psi(h',A_i;S'_i)\bigr]\ \le\ \E\psi(h',\hat y_i;S'_i)+2sm\chi+4b_0+\delta_0\ \le\ 2sm\chi+4b_0+\delta_0 .\]
+When it fails it pays $\max(\psi,0)-\psi\le1$ times $\rho$ more, so its expected payment in (P4) after the change, without $\phi$, is at most $\rho(2sm\chi+5b_0+\delta_0)$. Before, it was at least $\rho(\alpha-e_2)$. Since $i$ gains at most $\eps$,
+\[\rho\alpha-\rho e_2-\rho(2sm\chi+5b_0+\delta_0)\le\alpha+\eps .\]
+As $\rho-1=\frac14$, this is $\alpha\le e_3$. Here it matters that the stake $\rho$ is larger than 1.
+
+\step{Step 8: a copy of the test request keeps the share.} Let $S_i^\circ$ consist of $s$ fresh copies of $R_i$. In case (a) this is one draw from the distribution of $R_i$ given the type $t_i$. In case (b) these are $s$ independent draws from the distribution of $R_i$. In both cases $S_i^\circ$ is $y_i$-regular. \emph{This is the only place where $s\ge2$ needs known values}: draws that are independent given a random type are in general dependent without it.
+
+Let $i$ use $S_i^\circ$ whenever it takes part. As in Step 7, now with $\E\psi(h',\hat y_i;S_i^\circ)\le s|\hat y_i-y_i|_1\le\frac{sm}{2K}$, its expected payment in (P4), without $\phi$, is at most $\rho\bigl(\frac{sm}{2K}+2sm\chi+5b_0+\delta_0\bigr)$. Before, it was at least $-\rho e_2$. Let $U_i$ be the expected value of what $i$ receives in rounding rounds in the equilibrium and $U_i^\circ$ after this change. Then $U_i\ge U_i^\circ-e_4$.
+
+We bound $U_i^\circ$. By the consequence of Step 3, we lose at most $e_0$ if we use the ideal table and never withhold awards. Fix the shifts, so $\hat z$ is a fixed matrix. By Step 5
+\[\sum_k\hat z_{k,j}\le(1-\omega)\Bigl(T_j+\frac n{2K}+n\nu\Bigr)\le(1-\omega)\Bigl(\kappa_j+\frac\omega4+r+\frac n{2K}+n\nu\Bigr)\le(1-\omega)(\kappa_j+\omega)\le\kappa_j,\]
+because $n\nu\le\frac\omega4$, $r\le\frac\omega8$, $\frac n{2K}\le\frac\omega8$ and $\kappa_j\ge1$. Also $0<\hat z_{k,j}\le(1-\omega)(1+\nu)<1$, so $\hat z$ is a feasible table, and $|\hat z_{k,j}-\hat y_{k,j}|\le\omega$. The tuples $S_k$, $k\ne i$, are independent of each other and of $(t_i,S_i^\circ)$.
+\begin{itemize}
+\item \emph{The others.} Replace $S_k$ by $S'_k$ from Step 7. Then replace the bits $S_k'[j]$, separately for each $j$ and with fresh coins, so that their distribution becomes $\beta_{\hat z_{k,j}}$; this is possible with a change of probability at most $s\omega$ per item. Together the tuples of the others change with probability at most $n(e_3+sm\omega)$, and they become $\hat z_k$-regular and stay independent.
+\item \emph{Bidder $i$.} In each of the $s$ copies add or remove each item with fresh coins so that the copy contains $j$ with probability exactly $\hat z_{i,j}$. Each copy changes with probability at most $m(\omega+\frac1{2K})$. In case (b) the $s$ copies remain independent draws from one distribution. The first new copy $S_i^{\circ\circ}$ satisfies $\E v_i(S_i^{\circ\circ})\ge\E v_i(R_i)-m(\omega+\frac1{2K})$.
+\end{itemize}
+Now the share $b$ for private values in case (a), and for known values in case (b), applies at the table $\hat z$. Values lie in $[0,1]$ and $b\le1$, so
+\[U_i^\circ\ \ge\ (1-\lambda)\Bigl[b\,\E v_i(R_i)-e_0-ne_3-nsm\omega-(s+1)m\bigl(\omega+\tfrac1{2K}\bigr)\Bigr].\]
+
+\step{Adding up.} The welfare is at least $\sum_iU_i$. With $V\ge\EA-e_1$, $V\le n$ and $0\le b\le1$ it is at least
+\[b\,\EA-\Bigl[n\lambda+e_1+ne_0+ne_4+n^2e_3+n^2sm\omega+n(s+1)m\bigl(\omega+\tfrac1{2K}\bigr)\Bigr].\]
+By \eqref{eq:par} and \eqref{eq:sizes} the terms in the bracket are at most $\frac d{16}$, $\frac d{2^{19}}$, $\frac d{64}$, $\frac d{40}$, $\frac{46d}{256}$, $\frac d{32}$ and $4nsm\omega=\frac d{8n}\le\frac d{16}$. The sum is less than $\frac d2$.\qed
+
+\section{One request per bidder}\label{sec:one}
+
+If the share holds for every request, the request that is paid for can itself enter the rounding. Then neither test rounds nor bets are needed, and payoffs become smaller.
+
+\begin{theorem}[One request]\label{thm:each}
+Let $n$, $m$, $\kappa$, $\V$, $b$ and $d$ be as in Theorem~\ref{thm:main}, let $s=1$, and let $\R$ have share $b$ for every request, for valuations in $\V$. There is a randomized one-shot auction with payments that depends only on $(n,m,\kappa,\R,d)$, has $2^{O(m\log(nm/d))}$ bids per bidder and no payments between bidders, and has the following properties with $\eps=d^{11}/(2^{72}n^{17}m^{13})$. One of the bids is ``stay out'', with no receipts and no payments. For every profile of bids, every bidder's utility lies in $[-1,1]$ in expectation over the auction's draw and in $[-1,1+\frac d{30}]$ after it, and the auction pays out at most $\frac d8$ more than it collects. For all independent priors on $\V$, every $\eps$-equilibrium has expected welfare at least $b\,\EA-d\ge b\,\OPT-d$.
+\end{theorem}
+
+For many classes, among them XOS and monotone submodular valuations, this hypothesis is no stronger than that of Theorem~\ref{thm:main}(a):
+
+\begin{lemma}\label{lem:avg}
+Suppose $\V$ contains valuations with arbitrarily small maximum, for example the zero valuation. Then a rounding with share $b$ for private values in $\V$ has share $b$ for every request.
+\end{lemma}
+\begin{proof}
+Fix a feasible table $z$, a bidder $i$, $v\in\V$ and $S\subseteq[m]$, and let $\alpha\in(0,1)$ be the smallest of the numbers $z_{i,j}$, $j\in S$, and $1-z_{i,j}$, $j\notin S$. Let $v_0\in\V$ have maximum at most $\eta$. With probability $\alpha$ take the pair $(v,S)$. Otherwise take $v_0$ and a request that contains each $j$ with probability $(z_{i,j}-\alpha1[j\in S])/(1-\alpha)$, which lies in $[0,1]$. The resulting request is $z_i$-regular. So $\alpha\,\E v(W_i)+\eta\ge\alpha b\,v(S)$, where now $S_i=S$. Let $\eta\to0$.
+\end{proof}
+
+\subsection{When it fails}
+
+\begin{example}[A share on average is not enough for this auction]\label{ex:one}
+Let $n=2$, let there be one item with one copy, and let $\V$ consist of the single valuation with value 1 for the item. The rounding that ignores the requests and awards the item to bidder $i$ with probability $z_{i,1}$ has share $1$ for private values. It does not have a share $b>0$ for every request, since $z_{i,1}$ may be small. In the auction of Section~\ref{sec:mechB} with this rounding let both bidders take part, request nothing, guess 0, set all prices to 0 and announce the largest multiple of $1/K$ that is at most $\chi$. This is an exact equilibrium. A request would change neither the awards nor the payments of its author, since prices are 0. A higher announcement fails and a lower one is awarded less. The guess 0 costs nothing. The income $-p_1-Lp_1^2$ of bidder 1 is largest at $p_1=0$. Welfare is at most $2(\chi+\nu)\le\frac d{200}$, while $\OPT=1$. With the same rounding, the auction of Section~\ref{sec:mech} guarantees $1-d$.
+\end{example}
+
+So for the auction of this section a share for private values does not suffice by itself. Lemma~\ref{lem:avg} says when it does.
+
+\subsection{Rules}\label{sec:mechB}
+
+Let
+\begin{gather*}
+\theta=\frac d{8n},\quad\bar p=1-\frac\theta2,\quad\phi=\frac\theta4,\quad\tau=\frac\theta{32nm},\quad\omega=\frac d{16n^2m},\quad L=\frac\omega4,\quad\frac1\nu=\Bigl\lceil\frac{64n^3m}d\Bigr\rceil,\\
+\chi=\frac{\nu d^2}{2^{12}n^3m},\quad K=\frac1\nu\Bigl\lceil\frac{2^{34}n^9m^7}{d^5}\Bigr\rceil,\quad\eps=\frac{d^{11}}{2^{72}n^{17}m^{13}} .
+\end{gather*}
+
+\emph{Bids.} A bidder stays out, or takes part and submits a request $S_i\subseteq[m]$ and an announcement $A_i\in[0,1]^m$. The guesser of $i$ (bidder $i+1$, cyclically) also submits $G_i\in[0,1]^m$. Bidder 1 also submits $p\in[0,\bar p]^m$ and bidder 2 a guess $\pi\in[0,\bar p]^m$ of $p$. Announcements and guesses are multiples of $1/K$, and $p,\pi$ are multiples of $\bar p/K$. A bidder who stays out has the empty request and zeros. Failing, the shifts and the table $z$ are defined as in Section~\ref{sec:mech}, with the new constants.
+
+\emph{Allocation.} If $z$ is feasible, award the items by $\R(z;S_1,\dots,S_n)$, else not at all. Withhold the awards of bidders who stay out or fail. Finally, withhold all awards with probability $\theta$.
+
+\emph{Payments}, only by and to bidders who take part. Bidder $i\ge2$ pays $\min(\bar p,\sum_{j\in S_i}p_j)$ and bidder 1 pays $\min(\bar p,\sum_{j\in S_1}\pi_j)$. A bidder who fails pays $\phi$. The guesser of $i$ pays $\tau\sum_j(G_{i,j}-1[j\in S_i])^2$, also if $i$ stays out, and bidder 2 also pays $\tau\sum_j(\pi_j-p_j)^2$. Bidder 1 receives $\tau\sum_j\bigl[p_j(G_{1,j}+|\{l\ge2:j\in S_l\}|-\kappa_j)-Lp_j^2\bigr]$. Every bidder who takes part receives $\theta/2$.
+
+\emph{Payoffs.} The terms with the factor $\tau$ cost bidder 1 at most $\tau m+\tau(n+L)m\le\frac\theta{16}$ and the others at most $2\tau m\le\frac\theta{16}$. So a bidder loses at most $\bar p+\phi+\frac\theta{16}-\frac\theta2\le1$. It gains at most $1-\theta+\frac\theta2+\frac\theta{32}\le1$ in expectation over the draw, and at most $1+\frac{17\theta}{32}\le1+\frac d{30}$ after it. The auction pays out at most $n\frac\theta2+\frac\theta{32}\le\frac d8$ more than it collects.
+
+\subsection{Proof of the welfare bound}\label{sec:proofB}
+
+Fix priors and an $\eps$-equilibrium. Now let $y_{i,j}=\Pr(j\in S_i)$, and let $\hat y$, $T_j$ and the ideal table $\hat z$ be as before. Let $p_j^*=\min\bigl(\bar p,\max(0,(T_j-\kappa_j)/(2L))\bigr)$ and
+\begin{gather*}
+g^2=\frac\eps\tau+\frac m{4K^2},\quad\delta_0=\frac{4\eps}\theta,\quad q_0=\frac{4g^2}{\chi^2},\quad b_0=\frac1\phi\Bigl(\frac{2m\chi}\nu+2q_0+\delta_0+\eps\Bigr),\\
+e_0=n(\delta_0+b_0+q_0)+\frac{2nm\chi}\nu,\qquad e^2=\frac1L\Bigl(\frac\eps\tau+2m(g+\delta_0)+\frac{nm}K\Bigr),\\
+\xi=m(e+g+2\delta_0),\qquad h_0=\frac4\theta(\eps+\xi).
+\end{gather*}
+A bidder's own request enters neither a price that it faces, nor a fine that it pays, nor the income of bidder 1 if it is bidder 1. A guess affects its author only through the fine.
+
+\step{(a) Guesses.} As in Step 1, except with probability $q_0$ the guesser of $i$ stays out or $|G_{i,j}-\hat y_{i,j}|\le\chi$ for all $j$, and the mean square bounds with $g^2$ hold for $G_i$ and $\pi$.
+
+\step{(b) Participation.} Taking part with $S_i=\emptyset$, $A_i=\hat y_i$ and zeros otherwise earns at least $\frac\theta2-\phi q_0-2\tau m\ge\frac\theta4$ for every type. So each bidder stays out with probability at most $\delta_0$.
+
+\step{(c) Announcements.} Let $i$ announce $\hat y_i$ whenever it takes part. Its expected fine for failing falls by at least $\phi(\Pr(i\text{ fails})-q_0)$. If it failed before, its award was withheld and it loses no value. If the guesser stays out or the guess is off, it loses at most 1, with probability at most $\delta_0+q_0$. Otherwise $|A_{i,j}-\hat y_{i,j}|\le2\chi$ for all $j$, it passes before and after, and its row of the table changes with probability at most $\frac{2m\chi}\nu$. So $i$ fails with probability at most $b_0$. Hence, except on an event of probability at most $e_0$, everybody takes part, nobody fails and $z=\hat z$. This event does not change when a bidder replaces its request and keeps the rest of its bid.
+
+\step{(d) Prices.} Let $\hat p$ be the price vector that $i$ faces. Then $\E\sum_j|\hat p_j-p_j^*|\le\xi$. Indeed, $p$ affects bidder 1 only through its income. When bidder 1 takes part, the mean of this income, given its bid, is $\tau\sum_j[p_jB_j-Lp_j^2]$ with $|B_j-(T_j-\kappa_j)|\le g+\delta_0$. The function $f_j(x)=x(T_j-\kappa_j)-Lx^2$ is maximal on $[0,\bar p]$ at $p_j^*$, with $f_j(p_j^*)-f_j(x)\ge L(x-p_j^*)^2$ and $|f_j'|\le n+1$. If bidder 1 submits $p^*$, rounded to the nearest multiples of $\bar p/K$, whenever it takes part, it gains at least
+\[\tau\Bigl(L\sum_j\E\bigl[1[1\text{ takes part}](p_j-p_j^*)^2\bigr]-2m(g+\delta_0)-\frac{nm}K\Bigr).\]
+This is at most $\eps$. So $\E|p_j-p_j^*|\le e+\delta_0$, and $\E|\pi_j-\E p_j|\le g+\delta_0$ by (a). Since $\min(\bar p,\cdot)$ is 1-Lipschitz, payments at $\hat p$ and at $p^*$ differ by at most $\xi$ in expectation, for every request.
+
+\step{(e) Requests are cheap and nearly feasible.} Let $H_i$ be the event $\sum_{j\in S_i}p_j^*>1-\frac{3\theta}4$. If $i$ requests nothing on $H_i$, its value falls by at most $(1-\theta)\Pr(H_i)$ and its payment by at least $(1-\frac{3\theta}4)\Pr(H_i)-\xi$. So $\Pr(H_i)\le h_0$. If $T_j>\kappa_j+2L$, then $p_j^*=\bar p>1-\frac{3\theta}4$, and $H_i$ occurs whenever $j\in S_i$; so $T_j\le nh_0\le1\le\kappa_j$, a contradiction. Hence $T_j\le\kappa_j+2L$ for all $j$, and $\sum_k\hat z_{k,j}\le(1-\omega)(\kappa_j+2L+\frac n{2K}+n\nu)\le\kappa_j$. So $\hat z$ is always a feasible table.
+
+\step{(f) The share.} Let $\val_i(Z_i)$ be the expected value of $i$ if it makes the type-dependent random request $Z_i$, the table is $\hat z$, nothing is withheld, and the others play the equilibrium. Fix the shifts, the type and the request $Z_i$. The requests of the others are independent, and as in Step 8 they become $\hat z_k$-regular after a change of probability at most $nm(\omega+\frac1{2K})$. The share for the single request $Z_i$ gives
+\[\val_i(Z_i)\ \ge\ b\,\E v_i(Z_i)-nm\Bigl(\omega+\frac1{2K}\Bigr).\]
+Here the averages of $Z_i$ need not match the row $\hat z_i$. This is why the share must hold for every request.
+
+\step{(g) Equilibrium.} Let $(Z_i)$ be feasible for the relaxation, and let $i$ request $Z_i$ whenever it takes part. By (c), its value was at most $(1-\theta)\val_i(S_i)+e_0$ and becomes at least $(1-\theta)\val_i(Z_i)-e_0$. Its expected payment for the request becomes at most $\sum_jp_j^*\Pr(j\in Z_i)+\xi$. Before, it was at least $\sum_jp_j^*y_{i,j}-mh_0-\xi$, because off $H_i$ the cap does not bind at $p^*$ and $\sum_jp_j^*\le m$. So
+\[(1-\theta)\val_i(S_i)-\sum_jp_j^*y_{i,j}\ \ge\ (1-\theta)\val_i(Z_i)-\sum_jp_j^*\Pr(j\in Z_i)-(\eps+2e_0+2\xi+mh_0).\]
+Sum over $i$. The prices contribute $\sum_jp_j^*\bigl(T_j-\sum_i\Pr(j\in Z_i)\bigr)\ge0$, because $p_j^*>0$ implies $T_j>\kappa_j$. The welfare is at least $(1-\theta)\sum_i\val_i(S_i)-ne_0$. With (f) and the supremum over $(Z_i)$ it is at least
+\[b\,\EA-\Bigl[n\theta+n^2m\bigl(\omega+\tfrac1{2K}\bigr)+n(\eps+3e_0+2\xi+mh_0)\Bigr].\]
+
+\step{(h) Constants.} We have $\frac d{128n^3m}\le\nu\le\frac\omega{4n}$, so $\chi\ge\frac{d^3}{2^{19}n^6m^2}$. Next, $\frac\eps\tau=\frac{d^{10}}{2^{64}n^{15}m^{12}}$, and $\frac m{4K^2}$ is smaller. So $g\le\frac{d^5}{2^{31}n^{7.5}m^6}$, $q_0\le\frac{d^4}{2^{23}n^3m^8}$ and $\delta_0=\frac{32n\eps}d=\frac{d^{10}}{2^{67}n^{16}m^{13}}$. As $\frac{2m\chi}\nu=\frac{d^2}{2^{11}n^3}$ and $\frac1\phi=\frac{32n}d$, we get $b_0\le\frac d{2^6n^2}+\frac d{2^{16}n^2}$ and $3ne_0\le\frac d{16}$. Further $e^2\le\frac{64n^2m}d\cdot\frac{d^5}{2^{29}n^{7.5}m^5}$, so $e\le\frac{d^2}{2^{11.5}n^{2.75}m^2}$ and $\xi\le\frac{d^2}{2^{11}n^{2.5}m}$. Hence $2n\xi\le\frac d{2^{11}}$ and $nmh_0=\frac{32n^2m}d(\eps+\xi)\le\frac d{64}$. Finally $n\theta=\frac d8$ and $n^2m\omega=\frac d{16}$. The conditions $\delta_0+q_0\le\frac12$, $\frac1K\le\chi$, $nh_0\le1$ and $2L+\frac n{2K}+n\nu\le\omega$ hold. The bracket is less than $\frac d2$.\qed
+
+\subsection{A fee for every request: proof of Theorem~\ref{thm:few}}\label{sec:fee}
+
+Use the auction of Section~\ref{sec:mechB} with $\kappa_j=1$, the fair contention rule of Lemma~\ref{lem:fair} and the same constants, except that now $\eps=d^{11}/(2^{77}n^{18}m^{13})$. Only the payment for requests changes. Let $r=\frac d{16m}$. Bidder $i\ge2$ pays $\min\bigl(\bar p,\sum_{j\in S_i}(p_j+r)\bigr)$, and bidder 1 pays $\min\bigl(\bar p,\sum_{j\in S_1}(\pi_j+r)\bigr)$.
+
+This payment is still at most $\bar p$, so the bounds on utilities hold, and fees only add to what the auction collects. Steps (a) to (d) hold with the same words, since a bidder who requests nothing pays no fee, and the income of bidder 1 has not changed. In step (e) let $H_i$ now be the event $\sum_{j\in S_i}(p_j^*+r)>1-\frac{3\theta}4$; the rest is the same. So $\Pr(H_i)\le h_0$, $T_j\le1+2L$, and $\hat z$ is always a feasible table. Steps (f) and (g) are replaced as follows.
+
+\step{(f1) Unwanted requests are rare.} We show
+\[\E|S_i\setminus N_i|\ \le\ u:=\frac{\eps+2\xi}r+mh_0 .\]
+Let $i$ request $S_i\cap N_i$ instead of $S_i$ whenever it takes part, and change nothing else in its bid. The test does not look at requests, and each item is awarded by the table and the requests for this item alone. So $i$ receives the same items of $N_i$ as before, and its value does not change. At the prices $p^*$ its payment falls by at least $r|S_i\setminus N_i|$ off $H_i$, where the cap does not bind, and it does not rise on $H_i$. By (d) the true expected payments before and after differ from these by at most $\xi$ each. So $i$ gains at least $r\bigl(\E|S_i\setminus N_i|-m\Pr(H_i)\bigr)-2\xi$, and this is at most $\eps$. Here it matters that $N_i$ does not depend on the type: in (f3) we need few bidders per item with many requests for it.
+
+\step{(f2) A few stray requests do little harm.} \emph{Let $p\in[0,1]^n$ with $P=\sum_lp_l\in(0,1]$, and let $o$ be the sum of the $p_l$ outside a set of at most $D\ge2$ bidders. Then $w(p)\ge\varrho_D-4o$.}
+If $P\le\frac14$, then $w(p)\ge\frac{1-e^{-P}}P\ge1-\frac P2\ge\frac78>\varrho_D$. Let $P>\frac14$. We may assume $4o<1$, so $x=P-o>0$. Let $h(x)=\bigl(1-(1-\frac xD)^D\bigr)/x$. As in Lemma~\ref{lem:fair}, $1-\prod_l(1-p_l)\ge x\,h(x)$ and $\varrho_D\le h(x)\le1$. So $w(p)\ge(1-\frac oP)h(x)\ge h(x)-4o$.
+
+\step{(f3) The share.} Let $Z_i\subseteq N_i$ be a type-dependent random request, and define $\val_i(Z_i)$ as in (f). Fix the shifts, the type and $Z_i$. As in (f), after a change of probability at most $nm(\omega+\frac1{2K})$ the others request with the averages in $\hat z$. Then $i$ wins each $j\in Z_i$ with probability $w(\hat z_{\cdot,j})$. At most $D$ bidders $l$ have $j\in N_l$. By (f1) the others together have $o\le n(u+\nu+\frac1{2K})$, since $\hat z_{l,j}\le y_{l,j}+\frac1{2K}+\nu$. With additive supporting weights as in Lemma~\ref{lem:fair},
+\[\val_i(Z_i)\ \ge\ \Bigl(\varrho_D-4n\bigl(u+\nu+\tfrac1{2K}\bigr)\Bigr)\E v_i(Z_i)-nm\Bigl(\omega+\frac1{2K}\Bigr).\]
+
+\step{(g$'$) Equilibrium.} Let $Z_i$ be what an optimal allocation gives to $i$ when the types of the others are drawn afresh, where items go only to bidders with $j\in N_i$. Then $\sum_i\E v_i(Z_i)=\OPT\le n$ and $\sum_i\Pr(j\in Z_i)\le1$. Repeat step (g) with prices $p^*+r$. Two things change. On $H_i$ the payment without the cap is now at most $m(\bar p+r)\le2m$, so $mh_0$ becomes $2mh_0$. And the prices contribute $\sum_j(p_j^*+r)\bigl(T_j-\sum_i\Pr(j\in Z_i)\bigr)$. If $p_j^*>0$, then $T_j>1$ and the term is nonnegative. Otherwise it is at least $-r$. So the sum is at least $-rm$, and the welfare is at least
+\[\varrho_D\OPT-\Bigl[n\theta+n^2m\bigl(\omega+\tfrac1{2K}\bigr)+4n^2\bigl(u+\nu+\tfrac1{2K}\bigr)+rm+n(\eps+3e_0+2\xi+2mh_0)\Bigr].\]
+
+\step{(h$'$) Constants.} The smaller $\eps$ only makes the error terms of (h) smaller. Now $\frac m{4K^2}\le\frac\eps\tau=\frac{d^{10}}{2^{69}n^{16}m^{12}}$, so $g\le\frac{d^5}{2^{34}n^8m^6}$, and $e^2\le\frac{64n^2m}d\cdot\frac{1.1\,d^5}{2^{33}n^8m^5}$. This gives $\eps+\xi\le\frac{d^2}{2^{13}n^3m}$. Hence
+\[4n^2u\le\frac{128n^2m(n+1)}d(\eps+\xi)\le\frac{192n^3m}d(\eps+\xi)\le\frac d{40}.\]
+The first two terms of the bracket are at most $\frac d8$ and $\frac d{15}$. Further $4n^2(\nu+\frac1{2K})\le\frac d{30}$, $rm=\frac d{16}$, $3ne_0\le\frac d{16}$ and $n(\eps+2\xi+2mh_0)\le\frac d{200}$. The sum is less than $\frac d2$.\qed
+
+\section{Related work}\label{sec:related}
+
+\emph{From rounding to equilibria.} D\"utting, Kesselheim and Tardos \cite{DKT} start from a pay-your-bid mechanism that solves a relaxation exactly and round its outcome with a rounding that does not look at the valuations. If each bidder keeps a $\frac1\alpha$-fraction, $(\lambda,\mu)$-smoothness of the relaxation becomes $(\frac\lambda{2\alpha},\mu)$-smoothness, and $(\frac\lambda\alpha,\mu)$-smoothness if the deviation is to bid half the value \cite[Theorems 3 and 3$'$]{DKT}. So the price of anarchy of the relaxation enters as a further factor; for XOS bidders they obtain $\frac{4e}{e-1}$ \cite[Theorem 6]{DKT}, where the rounding alone loses $\frac e{e-1}$. Bidders there report valuations. On the other hand their rounding may look at the whole relaxed solution, and their result covers routing and packing problems, learning outcomes and correlated types, has no additive loss, and uses natural payments. Neither result contains the other. They name as an interesting direction a reduction of mechanism design to algorithm design whose goal is ``to approximately preserve the approximation guarantee as a price of anarchy guarantee''. They have mechanisms in mind that use an arbitrary approximation algorithm as a black box. Theorem~\ref{thm:main} is a step in this direction: it uses the rounding as a black box, but only a rounding that works bidder by bidder and sees only averages.
+
+Lucier and Borodin \cite{LucierBorodin10} bound the Bayesian price of anarchy of greedy algorithms with little loss. Babaioff, Lucier, Nisan and Paes Leme \cite{BLNP14} study mechanisms that maximize declared welfare and leave approximate maximizers open. Syrgkanis and Tardos \cite{SyrgkanisTardos13} give the smoothness framework. Ours is not a smoothness proof, since the deviations depend on the equilibrium. Roughgarden \cite{Roughgarden14} goes in the opposite direction: good simple mechanisms give good communication protocols. Theorem~\ref{thm:cap} uses this reduction. For two bidders the communication limits of valuations between XOS and subadditive, by their level in the MPH hierarchy, are studied in \cite{EFNTW}.
+
+\emph{From algorithms to truthful mechanisms.} Lavi and Swamy \cite{LaviSwamy11} turn approximation algorithms that bound an integrality gap into mechanisms that are truthful in expectation. Hartline and Lucier \cite{HartlineLucier10} and Bei and Huang \cite{BeiHuang11} make algorithms Bayesian incentive compatible with almost no loss of welfare. Alaei \cite{Alaei14} and Feldman, Svensson and Zenklusen \cite{FSZ16} combine the ex-ante relaxation with contention resolution, with a known prior. These guarantees are for the truthful equilibrium, not for every equilibrium.
+
+\emph{Every equilibrium: what was known.} If the designer knows the prior and bids may be long, much more is possible. With finitely many independent private types and transfers, Whitmeyer \cite[Proposition 6.1]{Whitmeyer26} replaces any mechanism by a direct one with a unique equilibrium, at almost no loss to the principal. Nor is a design without the prior new by itself. For public projects, Choi and Kim \cite{ChoiKim99} present a Bayesian mechanism whose designer uses no information other than that received from the agents. At all its undominated Bayesian equilibria the project is undertaken efficiently and the budget is balanced. (We could read only the abstract of this paper.) So the content of Theorem~\ref{thm:main} is a combination, for combinatorial auctions: few bids, rules that do not use the prior, a guarantee at every approximate equilibrium, and the full share of the rounding. For known values and exact Nash equilibria, Segal \cite{Segal10} shows that a large class of choice rules can be implemented by at least three agents with messages hardly longer than verification needs.
+
+\emph{The devices.} Each of them has precedents. A player who is paid price times excess demand is the market participant of Arrow and Debreu \cite{ArrowDebreu54}. In the mechanisms of Duggan and Roberts \cite{DugganRoberts02} for pollution permits each firm reports on its neighbour and pays for wrong reports, its price does not depend on its own reports, and with private information a quadratic scoring rule elicits beliefs about the neighbour, a method they take from Duggan \cite{Duggan98}. In the mechanisms of Healy and Mathevet \cite{HealyMathevet12} agents in a circle guess their neighbour's request and pay a quadratic penalty. Azar, Chen and Micali \cite{AzarChenMicali12} and Chen, Li and Li \cite{ChenLiLi18} use scoring rules to learn a prior from the players, for revenue. Rounding that does not look at the valuations and has a guarantee for each bidder is from \cite{FeigeVondrak10,Feige09}.
+
+Our search of the literature went by topic and through papers that cite the closest ones. It cannot exclude earlier work, in particular in economics under other names.
+
+\section{Limits and open problems}\label{sec:open}
+
+\emph{Limits.}
+\begin{itemize}
+\item \emph{The tolerance is tiny.} $\eps$ is an inverse polynomial of high degree, because the fines that keep guesses honest must be small. For $n=2$, $m=10$, $s=1$ and $d=0.1$ it is about $2\cdot10^{-36}$ in Theorem~\ref{thm:main}. The theorems say what is possible in principle and do not recommend an auction for use.
+\item \emph{The loss is additive.} If $b\,\OPT\le d$, nothing is guaranteed. The designer must know a bound on the values.
+\item \emph{Some money comes from outside,} at most $\frac d3$ in Theorem~\ref{thm:main} and $\frac d8$ in Theorem~\ref{thm:each}. It pays a bonus for taking part. An honest guesser still pays for the variance of what it guesses, and on some priors it has no other income.
+\item \emph{Guarantees hold in expectation.} In Theorem~\ref{thm:main} a bidder may lose up to 3 after the draw, for some bids of the others, and in both auctions bidders can pay for requests that are not served. Welfare is an expected value too.
+\item \emph{Equilibrium means independent types and independent mixing.} Correlated types, correlated equilibria, learning outcomes and collusion are not covered. The bidders must know the priors.
+\item \emph{Roles and running time.} One bidder sets the prices, and bidders are not treated alike. We make no claim about running time.
+\item \emph{The comparison is with $\EA$.} By Propositions~\ref{prop:limit} and~\ref{prop:cap} this caps what Theorems~\ref{thm:main} and~\ref{thm:each} can give.
+\item \emph{What is special in Sections~\ref{sec:app} and~\ref{sec:further}.} All uses there have one copy of each item. In Theorem~\ref{thm:few} the bound $D$ must hold for all types and not on average (Example~\ref{ex:average}).
+\end{itemize}
+
+\emph{Open problems.}
+\begin{enumerate}
+\item \emph{New roundings.} For which other classes of valuations are there good roundings that see only averages? By Theorem~\ref{thm:main} each one is an auction. For MPH-$k$ bidders with $k\ge3$, is there one that reaches the limit in Table~\ref{tab:mph}? What is the best factor for a fixed number of MPH-2 bidders? For two bidders it lies between $\frac12$ and $\frac7{12}$.
+\item \emph{First-price auctions with complements.} What do they guarantee for MPH-$k$ bidders? For $k=2$ the published bounds are $0.3069$ and $0.6321$.
+\item \emph{More than averages.} Feige's rounding for subadditive valuations \cite{Feige09} draws new sets from a bidder's whole distribution, so Theorem~\ref{thm:main} does not apply to it. Which further statistics of a request can be policed with short bids? If the table also lists other statistics, shifting each entry separately can give numbers that no distribution has, so Step 8 does not carry over as it stands.
+\item \emph{Several samples with private values.} Step 8 fails, because honest copies drawn given the type are not regular. Is there another test?
+\item \emph{Few bidders per item.} Is the fee of Theorem~\ref{thm:few} needed if values are commonly known? What can a simple auction guarantee if few bidders want each item only on average?
+\item \emph{No outside money.} Is the theorem true with voluntary participation and no subsidy at all?
+\item \emph{No loss after the draw.} Can bidders pay only for what they receive?
+\item \emph{A tolerance one could measure.} How large can $\eps$ be? Do learning outcomes or correlated types allow any reduction without a constant loss?
+\item \emph{Guarantees for the total only.} Many algorithms bound the total welfare and not each bidder's share. Is there a reduction for them?
+\end{enumerate}
+
+\section*{How this was produced}
+
+AI agents found the statements and the proofs, checked them, searched the literature and wrote this text. No person has reviewed the proofs.
+
+Two first versions of the general theorem had compulsory participation and large fines. Three AI referees read them. They found no gap in the main proofs, and they corrected claims around them: that participation was compulsory had to be said in the theorem, a limit like Proposition~\ref{prop:limit} had been stated also for items with several copies, where it is false, and a sketched extension to more statistics than averages did not work and was dropped. Another agent then found the auctions with voluntary participation and payoffs of the size of the values that are given here. A fourth referee checked these proofs and fixed its verdict before it read the author's own report. It found no gap in the two theorems, the lemma on bets or the result for two submodular bidders. It found one false sentence outside the proofs, which extended the limit of Proposition~\ref{prop:limit} to several samples, and some imprecise wording. The uses in Section~\ref{sec:further} came from another agent and were read by a fifth referee. It confirmed the proofs and asked for repairs: valuation classes that differ between bidders had to be allowed explicitly, the rounding for items that few bidders want had been published before, and a number quoted for first-price auctions was wrong. It also proposed the limits for all roundings and for all simple auctions, and a sixth referee repaired the construction and the hypothesis of the second one and restricted the word ``optimal'' to $k=2$ and to guarantees for all $n$. Both referees certified the computation for $k=2$ independently. The sixth referee also found Theorem~\ref{thm:few}, which replaces a version whose auctioneer had to know who wants what, and Proposition~\ref{prop:twocap}. A seventh referee confirmed both, added conditions to the claims of optimality and to the comparison with first-price auctions, and found Examples~\ref{ex:fee} and~\ref{ex:average}. All of this is corrected. The agent that wrote this paper went through each proof step again, stated the conditions on a rounding in a slightly different form, shortened the computation for $k=2$, and carried the proof of Theorem~\ref{thm:few} over from the companion paper's auction to the one of Section~\ref{sec:mechB}, with new constants. An eighth referee then read the whole paper. It found no gap in the proofs, recomputed the constants and the numbers, and asked for changes of wording and for credits, which are included. Nobody has refereed the text after these last changes.
+
+Scripts checked the inequalities between the constants in exact arithmetic, on 2560 choices of $(n,m,s,d)$ for Theorem~\ref{thm:main} and 640 choices of $(n,m,d)$ for each of Theorems~\ref{thm:each} and~\ref{thm:few}, the lemma on bets on small exact linear programs, and the bounds on payoffs and outside money on 6000 random profiles for each of the auctions of Theorems~\ref{thm:main} and~\ref{thm:each}. They confirm the numbers in Example~\ref{ex:one}. For the time rule, a script searched for violations of Lemma~\ref{lem:time} and found none. Nobody has searched over all equilibria of any of the auctions. That every equilibrium is good rests on the proofs.
+
+These programs, with those of the fourth and the eighth referee, are public at \url{https://github.com/tangle-discovery/auctions-and-mediators} in \texttt{checks/rounding}. Two earlier papers of the same project are there as well, on simple auctions \cite{Stone} and on mediators in large games \cite{StoneMediators}.
+
+\appendix
+\section{The two-sample rounding for two submodular bidders}\label{sec:two}
+
+Let $n=2$ and let all items have one copy. Write $a_j=z_{1,j}$ and $c_j=z_{2,j}$, so $a_j+c_j\le1$, and let $(S,S')$ and $(T,T')$ be the pairs of sets of bidders 1 and 2. Let
+\[f(x)=\frac{4x}{(1-x)(9-4x(1-x))},\qquad \varphi(x)=\begin{cases}f(x)&x\le\frac12\\1-f(1-x)&x>\frac12.\end{cases}\]
+Let $X$ contain each $j$ independently of everything else with probability $\varphi(a_j)$, let bars denote complements, and let $Y=(S\cap T)\cup(S'\cap\overline T)$ and $Z=(T\cap S')\cup(T'\cap\overline{S'})$. Choose one column of the table:
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+probability&$5/17$&$4/17$&$4/17$&$4/17$\\\midrule
+bidder 1 gets&$S\setminus(T\cap X)$&$S'$&$\overline T$&$Y\setminus(Z\cap X)$\\
+bidder 2 gets&$T\setminus(S\cap\overline X)$&$\overline{S'}$&$T$&$Z\setminus(Y\cap\overline X)$\\\bottomrule
+\end{tabular}
+\end{center}
+In each column the two sets are disjoint.
+
+\begin{lemma}[After {\cite[Theorem 5.11]{VondrakThesis07}}]\label{lem:two}
+This rounding with $s=2$ has share $\frac{13}{17}$ for known values, for monotone submodular valuations.
+\end{lemma}
+\begin{proof}
+\emph{Ordered marginals.} For a monotone submodular $v$ with $v(\emptyset)=0$ and a random set $Q$ put $\sigma_j=\E[v(Q\cap[j])-v(Q\cap[j-1])]$. These numbers are nonnegative and sum to $\E v(Q)$. If $\Pr(j\in X'\mid Q)\ge p_j$ for all $j$, then $\E v(Q\cap X')\ge\sum_jp_j\sigma_j$ \cite[Lemma 2.5]{FeigeVondrak10}: by submodularity $v(Q\cap X')\ge\sum_j1[j\in X']\bigl(v(Q\cap[j])-v(Q\cap[j-1])\bigr)$. No independence between items is assumed.
+
+\emph{The function $\varphi$.} With $w=x(1-x)\le\frac14$ we have $f(x)+f(1-x)=\frac{4(1-2w)}{w(9-4w)}\ge1$ for $0<x<1$, since this is equivalent to $(4w-1)(w-4)\ge0$. So $\varphi(x)\le f(x)$ and $1-\varphi(x)\le f(1-x)$ for $0<x<1$. Since $f$ increases from $0$ to $\frac12$ on $[0,\frac12]$, the values of $\varphi$ lie in $[0,1]$.
+
+\emph{Bidder 1.} Let $S,S'$ be independent draws from one distribution with inclusion probabilities $a_j$, and $(T,T')$ an independent $c$-regular pair. Let $\sigma_j$ be the ordered marginals of $S$, which are also those of $S'$. We have $Y\cap Z=S\cap T\cap(S'\cup T')$, hence
+\[Q:=Y\setminus(Z\cap X)=\bigl((S\cap T)\setminus((S'\cup T')\cap X)\bigr)\cup(S'\cap\overline T).\]
+The set $Q\cup\overline T$ contains $S\setminus(T\cap X\cap(S'\cup T'))$, and $Q\cap\overline T=S'\setminus T$. By submodularity and monotonicity
+\[v(Q)+v(\overline T)\ \ge\ v\bigl(S\setminus(T\cap X\cap(S'\cup T'))\bigr)+v(S'\setminus T).\]
+Given $S$, an item $j\in S$ is missing from the first set on the right with probability $c_j\varphi(a_j)\bigl(1-(1-a_j)(1-c_j)\bigr)$. This uses independence of the events $j\in T$, $j\in T'$, $j\in S'$, $j\in X$ for this one $j$ only. Apply the bound with ordered marginals to the first two columns and to the two sets on the right. Dropping the index $j$, the expected value of bidder 1 is at least $\frac1{17}\sum_j\sigma_jC_j$ with
+\[C=5(1-c\varphi)+4\bigl[1+1-c\varphi\bigl(1-(1-a)(1-c)\bigr)+1-c\bigr],\qquad\varphi=\varphi(a).\]
+This is decreasing in $c$, and $c\le1-a$. At $c=1-a$ it equals $13+4a-(1-a)\varphi(a)\bigl(9-4a(1-a)\bigr)\ge13$, because $\varphi(a)\le f(a)$.
+
+\emph{Bidder 2.} Now $T,T'$ are independent draws from one distribution, and $(S,S')$ is an independent $a$-regular pair. Let $\sigma_j$ be the ordered marginals of $T$. The set $Z\setminus(Y\cap\overline X)$ arises from $T\cap S'$ by removing $S\cap\overline X$, and from $T'\setminus S'$ by removing $S\cap T\cap\overline X$. As before,
+\[v(Z\setminus(Y\cap\overline X))+v(\overline{S'})\ \ge\ v\bigl(T\setminus(S\cap S'\cap\overline X)\bigr)+v\bigl((T'\setminus S')\setminus(S\cap T\cap\overline X)\bigr).\]
+With $\psi=1-\varphi(a)$ the expected value of bidder 2 is at least $\frac1{17}\sum_j\sigma_jC'_j$ with
+\begin{align*}
+C'&=5(1-a\psi)+4\bigl[1+(1-a^2\psi)+(1-a)(1-ac\psi)\bigr]\\
+&\ge13+4(1-a)-a\psi\bigl(9-4a(1-a)\bigr)\ \ge\ 13,
+\end{align*}
+where we used $c\le1-a$ and then $\psi\le f(1-a)$.
+\end{proof}
+
+\section{Limits for all simple auctions}\label{sec:capproof}
+
+\subsection{Proof of Theorem~\ref{thm:cap}}
+
+Let $q=1-\frac1n$, write $N,u,\eps$ for $N_m,u_m,\eps_m$, and let
+\[\Delta=b-\tfrac dn-U(n,k)>0,\quad\ell=\lfloor\tfrac mn\rfloor\ge k,\quad M=\Bigl\lfloor\tfrac12\exp\Bigl(\frac{\Delta^2\ell}{9k^2n}\Bigr)\Bigr\rfloor\ge n,\quad\tau=1+\Bigl\lceil\frac{8nu^2}{\eps^2}\ln(2nN)\Bigr\rceil .\]
+We show
+\begin{equation}\label{eq:count}
+n\tau\log_2N+n\log_2\frac5\Delta\ \ge\ \frac Mn .
+\end{equation}
+For fixed $n$, $k$ and $\Delta$ the right side is $2^{\Omega(m)}$, and the left side is at most a constant times $(1+(u/\eps)^2)(1+\log_2N)^2$. This gives the theorem.
+
+\emph{Step 1: hard valuations.} Ignore fewer than $n$ items, so that $m=n\ell$, and split the items into $\ell$ blocks of $n$. For each index $t\in[M]$ choose in each block a uniformly random bijection from its items to the bidders, all independently, and let $T_i^t$ be the set of the $\ell$ items assigned to bidder $i$. With positive probability, for all distinct $t_1,\dots,t_n\in[M]$ and all $I\subseteq[n]$,
+\begin{equation}\label{eq:cover}
+\Bigl|\bigcup_{i\in I}T_i^{t_i}\Bigr|\ \le\ \bigl(1-q^{|I|}+\eta\bigr)n\ell,\qquad\eta=\frac\Delta{3k}.
+\end{equation}
+Indeed, an item lies in $T_i^{t_i}$ with probability $\frac1n$, independently over $i$ because the indices differ. So the mean of the left side is $(1-q^{|I|})n\ell$. It is a sum of $\ell$ independent block counts in $[0,n]$, so by Hoeffding's inequality \eqref{eq:cover} fails with probability at most $e^{-2\eta^2\ell}$, and there are at most $(2M)^n\le e^{\eta^2\ell}$ choices.
+
+Fix such sets. For $A\subseteq[M]$ let $v_i^A(S)=\max_{t\in A}\binom{|S\cap T_i^t|}k/\binom\ell k$ and $v_i^\emptyset=0$. These valuations are MPH-$k$ with values in $[0,1]$. Give bidder $i$ the valuation $v_i^{A_i}$.
+\begin{itemize}
+\item \emph{If some $t$ lies in all $A_i$,} then $\OPT=n$: give $T_i^t$ to bidder $i$.
+\item \emph{If the $A_i$ are pairwise disjoint,} then $\OPT\le n\bigl(U(n,k)+\frac\Delta3\bigr)$. Let $(S_i)$ be an allocation, let $t_i\in A_i$ attain the maximum, and $x_i=|S_i\cap T_i^{t_i}|/\ell$. The $t_i$ are distinct; bidders with $A_i=\emptyset$ have value 0 and get unused indices, which exist since $M\ge n$. By \eqref{eq:cover} any $r$ of the $x_i$ have sum at most \eqref{eq:major} plus $n\eta$. In \eqref{eq:abel} the partial sums are now at most $n\eta$, and $\sum_r(\omega_r-\omega_{r+1})=\omega_1\le k$. So the welfare is at most $n\,U(n,k)+kn\eta$.
+\end{itemize}
+
+\emph{Step 2: equilibria with a short description} (Lipton, Markakis and Mehta, see \cite[Theorem I.6]{Roughgarden14}). For every profile of valuations there is an $\eps$-equilibrium in which each bidder $i$ plays uniformly from a list $L_i$ of $\tau$ bids. Take an exact equilibrium $\sigma$ of the finite game, draw the entries of $L_i$ independently from $\sigma_i$, and let $\hat\sigma_i$ be uniform over $L_i$. For a bidder $i$ and a bid $a$ the utility of $a$ against $\hat\sigma_{-i}$ has the same mean as against $\sigma_{-i}$. It depends on $(n-1)\tau$ independent draws, and each changes it by at most $2u/\tau$. By the bounded differences inequality it deviates by more than $\frac\eps2$ with probability at most $2\exp\bigl(-\frac{\eps^2\tau}{8(n-1)u^2}\bigr)<\frac1{nN}$. So with positive probability no bidder and no bid deviates by more than $\frac\eps2$. All bids in $L_i$ are best replies to $\sigma_{-i}$, so they are within $\eps$ of optimal against $\hat\sigma_{-i}$.
+
+\emph{Step 3: certificates} (after \cite[Theorem VI.1]{Roughgarden14} and \cite[Lunar Lecture 2]{Roughgarden18}). A \emph{certificate} consists of lists $L_1,\dots,L_n$ of $\tau$ bids and numbers $z_i\in[0,1+\frac\Delta3]$, multiples of $\frac\Delta3$, with $\sum_iz_i\le n\bigl(U(n,k)+\frac23\Delta\bigr)$. Bidder $i$ \emph{accepts} it if, when all play uniformly from the lists, no bid improves its expected utility by more than $\eps$ and its expected value is at most $z_i$. This depends only on the certificate and on $A_i$. If all accept, the lists form an $\eps$-equilibrium with welfare at most $n\bigl(U(n,k)+\frac23\Delta\bigr)<bn-d$. So if some $t$ lies in all $A_i$, no certificate is accepted by all bidders, since $\OPT=n$. If the $A_i$ are pairwise disjoint, they all accept some certificate: take the lists of Step 2 and round the expected values up; their sum is at most $\OPT+\frac{n\Delta}3$.
+
+\emph{Step 4: counting} (Radhakrishnan and Srinivasan, see \cite[Lunar Lecture 2, Section 2.5]{Roughgarden18}). For one certificate the accepted tuples $(A_1,\dots,A_n)$ form a product $\mathcal A_1\times\dots\times\mathcal A_n$ that contains no tuple with a common element. So for each $t\in[M]$ there is a bidder $i(t)$ such that no set in $\mathcal A_{i(t)}$ contains $t$. In a pairwise disjoint tuple each $t$ belongs to one of the sets or to none, so there are $(n+1)^M$ such tuples, and the product contains at most $n^M$ of them. Hence at least $(1+\frac1n)^M$ certificates are needed. There are at most $N^{n\tau}(\frac3\Delta+2)^n\le N^{n\tau}(\frac5\Delta)^n$; here $\Delta\le1$, because $b-\frac dn>1$ is impossible if $\OPT=n$. Take logarithms and use $\log_2(1+\frac1n)\ge\frac1n$. This is \eqref{eq:count}.\qed
+
+\subsection{Proof of Proposition~\ref{prop:fewcap}}
+
+Let $D$ of the bidders have $N_i=[m]$ and the others $N_i=\emptyset$, so the sets are fixed and may be known to the auction. Use Step 1 with $k=1$ for the $D$ bidders, with $D$ in place of $n$; then $U(D,1)=\varrho_D$ and $\Delta=b-\frac dD-\varrho_D$. The others have the zero valuation. The equilibria of Step 2 and the lists in a certificate are those of all $n$ bidders, and the numbers $z_i$ those of the $D$ bidders. A bidder with the zero valuation accepts or rejects a certificate whatever the sets $A_i$ are. So the accepted tuples $(A_1,\dots,A_D)$ are still a product, and at least $(1+\frac1D)^M$ certificates are needed. There are at most $N^{n\tau}(\frac5\Delta)^D$.\qed
+
+\subsection{Proof of Proposition~\ref{prop:twocap}}
+
+Let $\gamma=\binom{2k}k^{-1}$ and $\Delta=b-\frac d2-\frac{1+\gamma}2>0$. Replace Step 1 as follows. Take $\ell=\lfloor\frac m{2k}\rfloor$ blocks of $2k$ items and $M=\lfloor\frac12e^{4\Delta^2\ell/9}\rfloor$ indices. For each index $t$ and block $g$ let $P_g^t$ be a uniformly random set of $k$ items of the block, independently, and $Q_g^t$ the rest of the block. Let $v_1^A(S)$ be the largest share, over $t\in A$, of blocks $g$ with $P_g^t\subseteq S$, and define $v_2^A$ in the same way with $Q_g^t$. These valuations are MPH-$k$ with values in $[0,1]$. If $t\in A_1\cap A_2$, then $\OPT=2$. Let $A_1\cap A_2=\emptyset$, and let the two maxima be attained at $t\ne t'$. In block $g$ both bidders can be served only if $P_g^t\cap Q_g^{t'}=\emptyset$, that is, $P_g^t=P_g^{t'}$. This has probability $\gamma$, independently over blocks. By Hoeffding's inequality the share of such blocks exceeds $\gamma+\frac23\Delta$ for some pair $t\ne t'$ with probability less than $M^2e^{-8\Delta^2\ell/9}\le\frac14$. So we can choose the sets such that $\OPT\le1+\gamma+\frac23\Delta$ whenever $A_1\cap A_2=\emptyset$. In a certificate let $z_1+z_2\le1+\gamma+\frac43\Delta$, which is less than $2b-d=1+\gamma+2\Delta$. Steps 2 to 4 are unchanged, with $n=2$.\qed
+
+{\small\bibliographystyle{plain}
+\bibliography{refs}}
+
+\end{document}

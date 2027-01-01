@@ -1,0 +1,18 @@
+A. cell [0.5,0.52]: 0.14257 against 0.14850
+A. cell [0.52,0.54]: 0.14413 against 0.14850
+A. cell [0.54,0.56]: 0.14292 against 0.14850
+A. cell [0.56,0.58]: 0.13986 against 0.14850
+A. cell [0.58,0.6]: 0.13547 against 0.14850
+A. cell [0.6,0.64]: 0.13494 against 0.14850
+A. cell [0.64,0.7]: 0.12366 against 0.14850
+A. cell [0.7,1]: 0.10686 against 0.14850
+A. largest difference -0.00437
+B. k=3: certified 0.31122, printed 0.3110, limit 0.3167 ok
+B. k=4: certified 0.23783, printed 0.2376, limit 0.2454 ok
+B. k=5: certified 0.19161, printed 0.1914, limit 0.1987 ok
+B. k=6: certified 0.16018, printed 0.1600, limit 0.1663 ok
+B. k=7: certified 0.13750, printed 0.1374, limit 0.1427 ok
+B. k=8: certified 0.12038, printed 0.1202, limit 0.1250 ok
+B. k=9: certified 0.10701, printed 0.1068, limit 0.1111 ok
+B. k=10: certified 0.09629, printed 0.0961, limit 0.1000 ok
+C. smallest slack in the lemma -1.6471718375448148e-16

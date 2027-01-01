@@ -7,3 +7,25 @@ authors:
 date-released: 2027-01-01
 license: MIT
 repository-code: "https://github.com/tangle-discovery/auctions-and-mediators"
+references:
+  - type: article
+    title: "Simple Mechanisms at Every Equilibrium: The Exact Limit for XOS Bidders, a Separation from First-Price Auctions, and Beyond 1-1/e for Submodular Bidders"
+    authors:
+      - family-names: Stone
+        given-names: Drew
+    year: 2027
+    url: "https://drewstone.github.io/research/simple-auctions-every-equilibrium/"
+  - type: article
+    title: "A Note on Weak Mediators in Large Games"
+    authors:
+      - family-names: Stone
+        given-names: Drew
+    year: 2027
+    url: "https://drewstone.github.io/research/honest-mediators-large-games/"
+  - type: article
+    title: "From Rounding Algorithms to Simple Auctions at Every Equilibrium"
+    authors:
+      - family-names: Stone
+        given-names: Drew
+    year: 2027
+    url: "https://drewstone.github.io/research/rounding-algorithms-to-simple-auctions/"

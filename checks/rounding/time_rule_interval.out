@@ -1,0 +1,20 @@
+k=2 cell 0.5 0.52 0.14295 margin 0.00554
+k=2 cell 0.52 0.54 0.14449 margin 0.00401
+k=2 cell 0.54 0.56 0.14326 margin 0.00524
+k=2 cell 0.56 0.58 0.14017 margin 0.00833
+k=2 cell 0.58 0.6 0.13576 margin 0.01274
+k=2 cell 0.6 0.64 0.13521 margin 0.01328
+k=2 cell 0.64 0.7 0.12390 margin 0.02460
+k=2 cell 0.7 1.0 0.10705 margin 0.04145
+k 3 lower 0.31153 printed 0.311 limit 0.31674 True
+k 4 lower 0.23824 printed 0.2376 limit 0.24542 True
+k 5 lower 0.19197 printed 0.1914 limit 0.19865 True
+k 6 lower 0.16051 printed 0.16 limit 0.16625 True
+k 7 lower 0.13781 printed 0.1374 limit 0.14273 True
+k 8 lower 0.12068 printed 0.1202 limit 0.12496 True
+k 9 lower 0.10731 printed 0.1068 limit 0.11110 True
+k 10 lower 0.09647 printed 0.0961 limit 0.10000 True
+scan k 2 (np.float64(0.4330174077483143), np.float64(0.01), 0.0, 1)
+scan k 3 (np.float64(0.3141166570246271), np.float64(0.43), 0.0, 1)
+scan k 4 (np.float64(0.23929289561796774), np.float64(0.37), 0.0, 1)
+scan k 10 (np.float64(0.09763279927300106), np.float64(0.31), 0.0, 3)

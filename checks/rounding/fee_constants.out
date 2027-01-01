@@ -1,0 +1,4 @@
+constants: 640 triples (n,m,d), no violation, largest loss 0.345 d
+winning lemma: smallest slack 0.000118296493229475
+no fee: welfare 0.1655, OPT 0.2422, share 0.6830, missing to 3/4: 0.0162
+two bidders on average: 0.7311
