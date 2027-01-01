@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the paper you use."
+title: "Simple auctions and honest mediators"
+authors:
+  - family-names: Stone
+    given-names: Drew
+date-released: 2027-01-01
+license: MIT
+repository-code: "https://github.com/tangle-discovery/auctions-and-mediators"

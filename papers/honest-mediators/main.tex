@@ -1,0 +1,771 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\hypersetup{pdfauthor={Drew Stone},pdftitle={A Note on Weak Mediators in Large Games}}
+
+\setlength{\textwidth}{6.3in}
+\setlength{\textheight}{8.9in}
+\setlength{\oddsidemargin}{0.1in}
+\setlength{\evensidemargin}{0.1in}
+\setlength{\topmargin}{-0.4in}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\E}{\mathbb{E}}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\avg}{\operatorname*{avg}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\title{A Note on Weak Mediators in Large Games}
+\author{Drew Stone}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A weak mediator recommends actions on the basis of reported types that it cannot verify. Kearns, Pai,
+Rogers, Roth and Ullman (2015) left open whether weak mediators exist in all large games. We observe
+that the answer follows by combining two known results: their private no-regret play, and the
+multi-scale learner that Peng and Rubinstein (2024) run separately for each type of a Bayesian game.
+The combination uses no new technique. For a fixed number of actions and arbitrary type sets, it gives
+vanishing error if $L\sqrt n\to0$, where $L$ bounds the influence of one player on another. We add an
+explicit bound, which is only of order $\ln\ln x/\ln x$ in $x=1/(L\sqrt n)$, games showing that the
+condition $L\sqrt n\to0$ is exact, and a limit on mediators that use only a low-leakage record. AI
+agents found and checked the proofs; no human expert has checked them.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\paragraph{The question.}
+Each of $n$ players knows her own payoff function, her \emph{type}, and nobody knows the types of the
+others. A mediator collects reported types and tells each player privately one action. It cannot
+enforce anything, and there is no prior. A \emph{strong} mediator can verify the type of a player who
+uses it. A \emph{weak} mediator cannot. We want honest reporting followed by obedience to be an
+approximate ex-post Nash equilibrium. A game is \emph{$L$-large} if a change of one player's action
+moves any other player's payoff by at most $L$.
+
+Kearns, Pai, Rogers, Roth and Ullman \cite{KPRRU15} built strong mediators for all large games and weak
+ones for large congestion games. Their Section~6.4 ends: ``It remains open whether weak mediators exist
+in all large games.'' Cummings, Kearns, Roth and Wu \cite{CKRW15} wrote in their section ``Future
+Work'': ``The most interesting open question in this line of work is whether there exists a weak
+mediator that implements good behavior in every large game, where we only assume that the influence
+that any single player's action has on the utility of others is diminishing with the number of
+players.''
+
+\paragraph{The answer, from known results.}
+For a fixed number $k$ of actions the answer is yes if $L\sqrt n\to0$. In general it is no: for some games
+with influence of order $1/\sqrt n$ the error of every mediator, weak or strong, stays above a constant. The yes is qualitative. For
+$L=1/n$ and $k=2$ our error bound says nothing at $n=10^4$ and is $0.80$ at $n=10^6$.
+
+Take the private no-regret play of \cite[Algorithm~4]{KPRRU15}, let every player use the learner of Peng
+and Rubinstein \cite[Algorithm~5]{PR24b}, and recommend the play of one hidden random round. This is the
+weak mediator for the yes. Section~\ref{sec:short} gives the derivation, in less than a page. Once the two papers are put
+side by side, a specialist may well find it immediate. We claim no new technique.
+
+\paragraph{How this was produced.}
+The proofs in this note were found and checked by AI agents, including adversarial referees. No human
+expert has checked them.
+
+\paragraph{What this note adds.}
+\begin{enumerate}
+\item The observation itself.
+\item A self-contained proof with an explicit error bound (Theorem~\ref{thm:main} and
+Corollary~\ref{cor:rate}).
+\item The exact threshold: if $L\sqrt n\not\to0$, some two-action games force a non-vanishing error on
+every mediator, weak or strong (Corollary~\ref{cor:threshold}). So under the literal assumption of the
+second quotation, that influence is merely ``diminishing'', the answer is no.
+\item A limit on another route. No mediator that draws independent recommendations from a record of small
+leakage works for all large games with unlimited types (Theorem~\ref{thm:public}).
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Setting & Types & Error bound & Source\\
+\midrule
+All large games, \emph{strong} mediator & any & $n^{1/4}\sqrt{kL}$ & \cite[Thm.~12]{KPRRU15}\\
+Large congestion games, few facilities & any & $n^{-1/4}$ at $L\sim1/n$ & \cite{RR14,KPRRU15}\\
+$d$-dimensional aggregative games & any & $n^{1/3}L^{2/3}\sqrt d$ & \cite[Thm.~3]{CKRW15}\\
+\midrule
+All large games & any & about $\ln\ln x/\ln x$ & Cor.~\ref{cor:rate}\\
+Lower bound, weak or strong & two & at least $L\sqrt n/128$ & Thm.~\ref{thm:lower}\\
+\bottomrule
+\end{tabular}
+\caption{Known results (top) and this note (bottom). Mediators are weak unless marked. The
+first three bounds are up to logarithmic factors. Here
+$x=1/(L\sqrt n)$ and $k$, the number of actions, is fixed in the fourth row. The lower bound is for
+$L\sqrt n\le1/32$. Anonymous games are aggregative games of low dimension: for them the question was
+already solved, with a much better rate than ours.}
+\label{tab:results}
+\end{table}
+
+\section{Model}\label{sec:model}
+
+There are players $1,\dots,n$, $n\ge2$. Player $i$ has a type $t_i$ in an arbitrary nonempty set $T_i$
+and a set $A_i$ of at most $k\ge2$ actions, which may depend on her type. Her payoff
+$u_i(t_i,a)\in[0,1]$ depends on her own type and on the action profile $a$; these are \emph{private
+values}, as in \cite{KPRRU15,CKRW15}. The game is \emph{$L$-large} if
+$|u_i(\theta,a)-u_i(\theta,a')|\le L$ whenever $a$ and $a'$ differ only in the action of one player
+$j\ne i$. Payoffs are extended linearly to independent mixed actions.
+
+A mediator receives from each player a report in $T_i$ or an opt-out, draws an action profile, and
+shows each player her own component and nothing else. A player who opts out sees nothing. Our weak
+mediators treat an opt-out as the report of a fixed default type.
+
+Let $t$ be the true type profile, and let all players other than $i$ report truthfully and obey. Player
+$i$, of true type $\theta=t_i$, may report any $x\in T_i$ and then play $f(a_i)$, where $a_i$ is the
+action she is shown and $f$ is any function, possibly randomised. Or she may opt out and play any fixed
+action. She may know $t$ and the mediator's rule. The mediator has \emph{error at most $\eps$} if no such
+deviation gains more than $\eps$ over honest reporting and obedience, for any $i$ and any $t$. This is
+the $\eps$-approximate ex-post Nash equilibrium of the weakly mediated game of
+\cite[Section~2.4]{KPRRU15}. For a strong mediator the only reports are the true type and the opt-out.
+Truthful reporting followed by disobedience is one of the deviations. So honest play is an
+$\eps$-approximate correlated equilibrium of the game with the true types.
+
+$\TV$ denotes total variation distance.
+
+\section{The short derivation}\label{sec:short}
+
+\begin{proposition}\label{prop:short}
+Fix $k$. If $L_n\sqrt n\to0$, there are weak mediators whose worst error over all $L_n$-large games with
+$n$ players and at most $k$ actions, with arbitrary type sets, tends to $0$.
+\end{proposition}
+
+\begin{proof}
+\emph{The mediator.} Run Algorithm~4 of \cite{KPRRU15} for $T$ rounds, with Algorithm~5 of
+\cite{PR24b} as the no-regret learner. In each round $s$ every player $j$ has a mixed action $\pi_{j,s}$,
+computed from her reported type and from her earlier payoffs against the others' mixed actions. Each of
+these payoffs carries independent Laplace noise of scale $\lambda=L\eps^{-1}\sqrt{8nkT\ln(1/\delta)}$. At the
+end draw one round $s$ uniformly, draw a recommendation for each player $j$ from $\pi_{j,s}$
+independently, and keep $s$ hidden.
+
+\emph{(a) Privacy.} Let $\eps,\delta,L\le1$, as assumed in \cite{KPRRU15}. Theorem~10 there holds for any
+learner and any type set. It says that the
+others' play $(\pi_{-i,s})_s$ is $(\eps,\delta)$-differentially private in the report of player $i$. Its
+proof lets the mixed actions of player $i$ change arbitrarily, so it holds for every fixed value of the
+noise in her own payoffs.
+
+\emph{(b) One bound for every lie.} Fix that noise. For each type $x$, the mixed actions
+$\pi^x_s$ that player $i$ would get by reporting $x$ are then a function of the others' play. Let her
+true type be $\theta$, her report $x$ and her later use of the recommendation $f$. Her payoff is the mean
+of
+\[
+G_{x,f}=\frac1T\sum_s\sum_b\pi^x_s(b)\,u_i(\theta,f(b),\pi_{-i,s})\in[0,1],
+\]
+which is one and the same function of the others' play whatever she reports. By (a), lying changes its
+mean by at most $e^\eps-1+\delta$. It remains to compare $G_{x,f}$ with her honest payoff
+$G_{\theta,\mathrm{id}}$ \emph{in the honest run}.
+
+\emph{(c) Reporting $x$ and playing $f$ is a swap.} Consider the strategies $s\colon\{\theta,x\}\to A_i$
+of a player with these two types, and let $\phi(s)(\theta)=f(s(x))$ and $\phi(s)(x)=s(x)$. Lemma~4.3 of
+\cite{PR24b} bounds the regret against \emph{every} swap $\phi$ of strategies, separately for each type,
+for every sequence of payoffs in $[0,1]$. For type $\theta$ it gives average regret at most $3\eta$ in
+$T=(\ln k/\eta^2)^{1/\eta}$ rounds, up to rounding. The same substitution appears in the proof of
+Proposition~G.17 of Fujii \cite{Fujii25}.
+
+\emph{(d) Noise.} With probability at least $1-\beta$ all $kT$ noise terms of player $i$ are at most
+$\zeta=\lambda\ln(kT/\beta)$ in size. We rescale the noisy payoffs from $[-\zeta,1+\zeta]$ to $[0,1]$ and
+truncate them there. Then the regret on the true payoffs is at most $3\eta(1+2\zeta)+2\zeta$. Together,
+the error is at most
+\[
+3\eta(1+2\zeta)+2\zeta+\beta+(e^\eps-1)+\delta,\qquad
+\zeta=L\sqrt n\;\frac{\sqrt{8kT\ln(1/\delta)}}{\eps}\,\ln\frac{kT}\beta .
+\]
+For fixed $\eta,\eps,\delta,\beta$ the number $T$ is fixed, and $\zeta\to0$ as $L\sqrt n\to0$. The other
+terms can be made as small as we like.
+\end{proof}
+
+\begin{remark}
+Theorem~11 of \cite{KPRRU15}, quoted as it stands, has a factor $\ln n$ in its condition~(9) and would
+give Proposition~\ref{prop:short} only for $L_n\sqrt n\ln n\to0$. That factor comes from controlling the
+noise of all $n$ players at once. The error defined in Section~\ref{sec:model} concerns the expected
+payoff of one player, so only her own noise matters.
+\end{remark}
+
+\section{An explicit bound}\label{sec:mediator}
+
+This section gives a self-contained version with Gaussian noise. It replaces the parameters
+$\eps,\delta,\beta$ by one relative-entropy bound, and it uses the best fixed action on each block as the
+only benchmark.
+
+\begin{theorem}\label{thm:main}
+For all integers $D,M\ge1$, every $L$-large game, with arbitrary type sets, has a weak mediator with
+error at most
+\begin{equation}\label{eq:main}
+\frac1D+\frac{3}{\sqrt2}\sqrt{\frac{\ln k}{M}}+L\sqrt{nk\,M^{D}} .
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Rate]\label{cor:rate}
+Suppose $L\sqrt{nk}\le1/e$ and put $\Lambda=\ln\bigl(1/(L\sqrt{nk})\bigr)$. Then there is a weak mediator
+with error at most
+\begin{equation}\label{eq:rate}
+\frac{6\,\bigl(2+\ln\Lambda+\tfrac12\ln\ln(k+2)\bigr)}{\Lambda}.
+\end{equation}
+\end{corollary}
+
+\subsection{The mediator}
+
+Fix integers $D,M\ge1$ and a noise level $\sigma>0$. There are $S=M^D$ rounds $s=0,\dots,S-1$. For
+$\ell=0,\dots,D$, a \emph{block of level $\ell$} is one of the $M^\ell$ consecutive intervals of
+$M^{D-\ell}$ rounds. Level $0$ is the whole horizon, and a block of level $D$ is a single round. Each
+block $I$ of level $\ell-1$ has $M$ \emph{children}, the blocks of level $\ell$ inside $I$. Write
+$J_\ell(s)$ for the block of level $\ell$ that contains round $s$. The learning rate is
+\begin{equation}\label{eq:h}
+h=2\sqrt{\frac{\ln k}{M(1+4\sigma^2)}} .
+\end{equation}
+
+\begin{center}
+\fbox{\begin{minipage}{0.93\textwidth}
+\smallskip
+\textbf{Mediator.} \emph{Input:} reports $x_1,\dots,x_n$, an opt-out being replaced by the default
+type.
+
+\smallskip
+\noindent For each round $s=0,\dots,S-1$:
+\begin{enumerate}
+\item \emph{Mixed actions.} For each player $j$ and each level $\ell=1,\dots,D$ such that a block
+$J$ of level $\ell$ starts at round $s$, let $I$ be the parent of $J$ and fix for all of $J$
+\[
+q^j_J(b)\ \propto\ \exp\Bigl(h\sum_{J'}\,\avg_{r\in J'}Z^j_r(b)\Bigr),
+\]
+where $J'$ runs over the children of $I$ that precede $J$.
+\item \emph{Play.} Draw $a^j_s$ from $\displaystyle p^j_s=\frac1D\sum_{\ell=1}^{D}q^j_{J_\ell(s)}$,
+independently across players.
+\item \emph{Noisy answers.} For each player $j$ and each action $b$ of hers, compute
+\[
+Z^j_s(b)=u_j(x_j,b,a^{-j}_s)+\text{independent }N(0,\sigma^2)\text{ noise}.
+\]
+This answer is used by the learner of player $j$ only.
+\end{enumerate}
+Finally draw one round $s$ uniformly at random and show each player $j$ the action $a^j_s$. The round
+$s$, the answers and all other actions stay hidden.
+\smallskip
+\end{minipage}}
+\end{center}
+
+\medskip
+The mediator evaluates only the \emph{reported} payoff functions, at $nk$ profiles in each round, so
+the size of the type sets plays no role. 
+
+\subsection{Proof}\label{sec:proof}
+
+\begin{proposition}\label{prop:general}
+For every $\sigma>0$ the error of the mediator is at most
+\begin{equation}\label{eq:general}
+\frac1D+\rho+\frac{L\sqrt{(n-1)kS}}{2\sigma},
+\qquad
+\rho=\sqrt{\frac{\ln k}{M}}\,\bigl(\sqrt{1+4\sigma^2}+\sigma\sqrt2\bigr).
+\end{equation}
+\end{proposition}
+
+With $\sigma=1/2$ we get $\rho=(3/\sqrt2)\sqrt{\ln k/M}$, and Theorem~\ref{thm:main} follows.
+
+Fix the player $i$, her true type $\theta$, a report $x$, a function $f$, and the others' types,
+which they report truthfully. We may take $f$ deterministic, because a random $f$ is an average of
+deterministic ones. An opt-out is the report of the default type followed by a constant $f$. The
+\emph{truth run} is the run of the mediator in which she reports $\theta$. The \emph{lie run} is the
+one in which she reports $x$. In both runs write
+\[
+g_s(b)=u_i(\theta,b,a^{-i}_s)
+\]
+for the payoff of her \emph{true} type from action $b$ against the others' play in round $s$. Define
+\begin{equation}\label{eq:phi}
+\Phi=\frac1D\sum_{\ell=1}^{D}\ \sum_{J\text{ of level }\ell}\frac{|J|}{S}\
+\max_b\,\avg_{s\in J}\,g_s(b).
+\end{equation}
+Then $\Phi\in[0,1]$, and $\Phi$ is a function of the others' actions $(a^{-i}_s)_s$ alone. This is the
+quantity on the right of inequality~(7) in \cite{PR24b}, averaged over their threads.
+
+\subsubsection*{Step 1: a lie is worth at most \texorpdfstring{$\Phi$}{Phi} in the lie run}
+
+\begin{lemma}\label{lem:step1}
+In the lie run her expected payoff is at most $\E\Phi$.
+\end{lemma}
+
+\begin{proof}
+The shown round is uniform and independent of everything else, so her payoff is the average over $s$
+of $u_i(\theta,f(a^i_s),a^{-i}_s)$. Condition on everything that happened before round $s$. The
+actions in round $s$ are then independent across players, and $a^i_s$ is drawn from
+$\frac1D\sum_\ell q^i_{J_\ell(s)}$. Hence her expected payoff in round $s$ is
+\[
+\frac1D\sum_{\ell=1}^{D}\E\sum_b q^i_{J_\ell(s)}(b)\,g_s(f(b)).
+\]
+For a block $J$ of level $\ell$, the distribution $q^i_J$ is fixed when $J$ begins. So the sum over
+$s\in J$ of the terms of level $\ell$ equals
+\[
+\E\sum_b q^i_J(b)\sum_{s\in J}g_s(f(b))\ \le\ |J|\ \E\max_{b}\,\avg_{s\in J}g_s(b).
+\]
+Sum over the blocks and levels and divide by $DS$.
+\end{proof}
+
+\subsubsection*{Step 2: her report hardly moves \texorpdfstring{$\Phi$}{Phi}}
+
+\begin{lemma}\label{lem:step2}
+$\displaystyle \E_{\mathrm{lie}}\Phi\le\E_{\mathrm{truth}}\Phi+\frac{L\sqrt{(n-1)kS}}{2\sigma}$.
+\end{lemma}
+
+\begin{proof}
+Generate each draw $a^j_s$ from $p^j_s$ and a private random seed. Fix all seeds of all players, and
+fix all the noise in player $i$'s own answers. These are independent of the reports and of the
+noise in the others' answers, so it is enough to prove the bound for each fixed value. Let
+$Z^-_s=(Z^j_s(b))_{j\ne i,\,b}$ be the others' answers in round $s$. This vector has at most $(n-1)k$
+coordinates.
+
+Given a report of player $i$ and the past $Z^-_0,\dots,Z^-_{s-1}$, all actions up to and including
+round $s$ are determined. This follows by induction on $s$. The action $a^j_s$ of a player $j\ne i$
+is a function of her seeds and her earlier answers. The action $a^i_s$ is a function of her seeds and
+of her own earlier answers, and those are determined by her report, the others' earlier actions and
+her fixed noise.
+
+Therefore, conditionally on the past, $Z^-_s$ is a Gaussian vector with independent coordinates of
+variance $\sigma^2$. Compare the two runs at the \emph{same} past $Z^-_0,\dots,Z^-_{s-1}$. The actions
+of the players $j\ne i$ in round $s$ are then the same in both runs. Only $a^i_s$ can differ. The
+coordinate $(j,b)$ of the mean is $u_j(t_j,b,a^{-j}_s)$, so it differs by at most $L$. The relative
+entropy between the two conditional laws is at most $(n-1)kL^2/(2\sigma^2)$. By the chain rule, the
+relative entropy between the two laws of the whole sequence $Z^-$ is at most
+$S(n-1)kL^2/(2\sigma^2)$. By Pinsker's inequality their total variation distance is at most
+$L\sqrt{(n-1)kS}/(2\sigma)$.
+
+The seeds being fixed, the others' actions, and hence $\Phi$, are one and the same function of $Z^-$
+in both runs, with values in $[0,1]$. So the two expectations of $\Phi$ differ by at most the total
+variation distance.
+\end{proof}
+
+The lie may change her own answers and her own play completely. The proof allows this, because her
+learner is part of the map from the past of $Z^-$ to $a^i_s$. Only the laws of the others' answers are
+compared.
+
+\subsubsection*{Step 3: honesty earns almost \texorpdfstring{$\Phi$}{Phi} in the truth run}
+
+\begin{lemma}\label{lem:regret}
+In the truth run let $I$ be a block of level $\ell-1$ with children $J_1,\dots,J_M$. Let $g_m(b)$ be
+the average of $g_s(b)$ over $s\in J_m$, and let $q_m=q^i_{J_m}$. Then
+\[
+\E\max_b\frac1M\sum_{m=1}^M g_m(b)-\E\,\frac1M\sum_{m=1}^M\ip{q_m}{g_m}\le\rho .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\nu_m(b)$ be the average over $J_m$ of the noise in her answers for action $b$, and let
+$G_m=g_m+\nu_m$. In the truth run $G_m$ is what her learner sees, so $q_m(b)\propto
+\exp(h\sum_{m'<m}G_{m'}(b))$. The usual computation for exponential weights compares
+$\frac1k\sum_b\exp(h\sum_mG_m(b))$ with its largest term and gives, for every outcome,
+\begin{equation}\label{eq:ew}
+\max_b\sum_mG_m(b)\le\frac{\ln k}h+\sum_m\ip{q_m}{G_m}
++\frac1h\sum_m\ln\E_{b\sim q_m}e^{h(G_m(b)-\ip{q_m}{G_m})}.
+\end{equation}
+Three remarks bound the expectation of the right side.
+
+(a) $q_m$ is fixed before $J_m$ begins and $\nu_m$ is independent of the past before $J_m$. So
+$\E\ip{q_m}{\nu_m}=0$ and $\E\ip{q_m}{G_m}=\E\ip{q_m}{g_m}$.
+
+(b) $g_m$ and $\nu_m$ may be \emph{dependent}, because noise early in $J_m$ influences her play, and
+so the others' play, later in $J_m$. We separate them by the Cauchy--Schwarz inequality:
+\begin{multline*}
+\ln\E_{b\sim q_m}e^{h(G_m(b)-\ip{q_m}{G_m})}\\
+\le\tfrac12\ln\E_{b\sim q_m}e^{2h(g_m(b)-\ip{q_m}{g_m})}
++\tfrac12\ln\E_{b\sim q_m}e^{2h(\nu_m(b)-\ip{q_m}{\nu_m})}.
+\end{multline*}
+Since $g_m$ has values in $[0,1]$, Hoeffding's lemma bounds the first term by
+$\frac12\cdot\frac{(2h)^2}8=h^2/4$. The second term equals $\frac12\ln\E_{b\sim q_m}e^{2h\nu_m(b)}-h\ip{q_m}{\nu_m}$.
+The expectation of $\ip{q_m}{\nu_m}$ is $0$ by (a). By Jensen's inequality, conditionally on the past
+before $J_m$,
+\[
+\E\ln\E_{b\sim q_m}e^{2h\nu_m(b)}\le\ln\E_{b\sim q_m}\E e^{2h\nu_m(b)}\le2h^2\sigma^2,
+\]
+since $\nu_m(b)$ is a centred Gaussian of variance $\sigma^2/|J_m|\le\sigma^2$. So the second term has
+expectation at most $h^2\sigma^2$.
+
+(c) The average of her noise over $I$ is a vector of at most $k$ centred Gaussians of variance
+$\sigma^2/|I|\le\sigma^2/M$. Hence
+\[
+\E\max_b\frac1M\sum_mg_m(b)\le\E\max_b\frac1M\sum_mG_m(b)+\sigma\sqrt{\frac{2\ln k}M}.
+\]
+
+Take expectations in \eqref{eq:ew}, divide by $M$, and use (a)--(c). The left side of the lemma is at
+most
+\[
+\frac{\ln k}{hM}+h\Bigl(\frac14+\sigma^2\Bigr)+\sigma\sqrt{\frac{2\ln k}M}.
+\]
+With $h$ from \eqref{eq:h}, each of the first two terms equals $\frac12\sqrt{(1+4\sigma^2)\ln k/M}$,
+and the sum is $\rho$.
+\end{proof}
+
+\begin{lemma}\label{lem:step3}
+In the truth run her payoff from obedience is at least $\E\Phi-\frac1D-\rho$.
+\end{lemma}
+
+\begin{proof}
+For $\ell=0,\dots,D$ let $B_\ell$ be the average, over the blocks $J$ of level $\ell$, of
+$\E\max_b\avg_{s\in J}g_s(b)$. For $\ell=1,\dots,D$ let $V_\ell$ be the average, over the same blocks,
+of $\E\ip{q^i_J}{\avg_{s\in J}g_s}$. As in Step~1, the payoff from obedience is
+$\frac1D\sum_{\ell=1}^DV_\ell$, and $\E\Phi=\frac1D\sum_{\ell=1}^DB_\ell$. Lemma~\ref{lem:regret},
+averaged over the blocks of level $\ell-1$, says $V_\ell\ge B_{\ell-1}-\rho$. Therefore the payoff
+from obedience is at least
+\[
+\frac1D\sum_{\ell=0}^{D-1}B_\ell-\rho=\E\Phi-\frac{B_D-B_0}D-\rho\ge\E\Phi-\frac1D-\rho .\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:general}]
+By Lemmas~\ref{lem:step1}, \ref{lem:step2} and~\ref{lem:step3}, the deviation earns at most
+\[
+\E_{\mathrm{lie}}\Phi\le\E_{\mathrm{truth}}\Phi+\frac{L\sqrt{(n-1)kS}}{2\sigma}
+\le(\text{honest payoff})+\frac1D+\rho+\frac{L\sqrt{(n-1)kS}}{2\sigma}.\qedhere
+\]
+\end{proof}
+
+\begin{remark}
+The proof still works if each player is also told which level $\ell$ her action was drawn at and which
+block of level $\ell$ it came from. In Lemma~\ref{lem:step1} the function $f$ may then depend on the
+block, and the bound by the best fixed action on the block is unchanged. If she is told the round $s$,
+Lemma~\ref{lem:step1} breaks. We do not know whether the theorem then fails for this mediator.
+\end{remark}
+
+\section{Rate, lower bound and threshold}\label{sec:threshold}
+
+Corollary~\ref{cor:rate} follows from Theorem~\ref{thm:main} with
+\begin{equation}\label{eq:params}
+D=\Bigl\lfloor\frac{\Lambda}{2+\ln\Lambda+\frac12\ln\ln(k+2)}\Bigr\rfloor,\qquad
+M=\lceil4.6\,D^2\ln k\rceil .
+\end{equation}
+Then each of the three terms of \eqref{eq:main} is at most $1/D$. The calculation is in
+Appendix~\ref{app:rate}. For $L=1/n$ and fixed $k$ this bound is of order $\ln\ln n/\ln n$.
+
+\paragraph{Number of payoff evaluations.}
+A game that is $L$-large is also $L'$-large for $L'=\max(L,1/n)$. Suppose $L'\sqrt{nk}\le1/e$, and
+choose $D$ and $M$ by \eqref{eq:params} with $L'$ in place of $L$. The error is then at most
+\eqref{eq:rate} with $L'$ in place of $L$, and the mediator evaluates payoffs at no more than $n^2$
+pure profiles (Appendix~\ref{app:rate}). If $L'\sqrt{nk}>1/e$, we claim only the trivial bound that
+the error is at most $1$, which every mediator satisfies.
+
+\begin{theorem}\label{thm:lower}
+Let $d$ be a power of $2$ and $L\sqrt d\le1/32$. There is an $L$-large game with $2d$ players and two
+actions each, in which $d$ players have two types and the others have one, such that every mediator,
+weak or strong, has error at least $L\sqrt d/64$. Consequently, for every $n\ge2$ and every $L$ with
+$L\sqrt n\le1/32$, there is an $L$-large game with $n$ players and two actions in which every mediator
+has error at least $L\sqrt n/128$.
+\end{theorem}
+
+The game is a many-player version of the ``Mountain or Beach'' example in \cite[Section~6.1]{KPRRU15}, and
+the preferences are taken from there. There are $d$ \emph{leaders} and $d$ \emph{followers}. A leader
+wants to play the action named by her type and does not want the followers to reflect it. Each follower
+wants to match a signed sum of the leaders' actions, with signs from a row of a Hadamard matrix. If the
+outcome is close to an equilibrium, the followers together reveal the leaders' types. Then the average
+leader gains order $L\sqrt d$ by opting out. The proof is in Appendix~\ref{app:lower}. It
+assumes no privacy. The lower bound of order $1/\sqrt{n\log n}$ in \cite[Corollary~3]{KPRRU15} concerns
+mediators that are private.
+
+\begin{corollary}[Exact threshold]\label{cor:threshold}
+Fix $k\ge2$ and a sequence $(L_n)$. There are weak mediators whose worst error over all $L_n$-large
+games with $n$ players and at most $k$ actions each tends to $0$ if and only if $L_n\sqrt n\to0$.
+The ``only if'' part holds for strong mediators as well, and already for games with two actions and
+at most two types per player.
+\end{corollary}
+
+\begin{proof}
+\emph{If.} This is Proposition~\ref{prop:short}, or Corollary~\ref{cor:rate}: for fixed $k$,
+$L_n\sqrt n\to0$ implies $\Lambda\to\infty$, and \eqref{eq:rate} tends to $0$.
+
+\emph{Only if.} Suppose $L_n\sqrt n\not\to0$. Then there is $c\in(0,1/32]$ with $L_n\sqrt n\ge c$ for
+infinitely many $n$. For each such $n$, every $(c/\sqrt n)$-large game is $L_n$-large. By
+Theorem~\ref{thm:lower} with $L=c/\sqrt n$, some such game with two actions and at most two types per
+player forces error at least $c/128$ on every mediator, weak or strong.
+\end{proof}
+
+The ``only if'' part is a worst case over all $L_n$-large games. It does not exclude weak mediators for
+special classes with larger influence.
+
+\section{A low-leakage record is not enough}\label{sec:public}
+
+The known weak mediators \cite{RR14,CKRW15} compute a Nash equilibrium privately. The one of
+\cite{CKRW15} works in the \emph{billboard model}: each recommendation is computed from a differentially
+private record and the player's own report. If the recommendations are also independent given the
+record, a false report brings no information about the others' draws, and misreporting is harmless as
+soon as each recommendation is nearly a best reply. This plan cannot work for all large games with
+unlimited types.
+
+\begin{definition}
+A \emph{billboard mediator with leakage $\tau$} draws a record $R$ from a law $K_t$ that depends on the
+reports $t$, with $\TV(K_t,K_{t'})\le\tau$ whenever $t$ and $t'$ differ in one report. It then draws the
+recommendations independently, the one for player $i$ from a law $s_i(R,t_i)$. The players need not see
+$R$.
+\end{definition}
+
+If $R$ is $(\eps,\delta)$-differentially private, the leakage is at most $e^\eps-1+\delta$.
+
+\begin{theorem}\label{thm:public}
+Let $N\ge20$. There is a game with $N+1$ players and two actions each that is $L$-large for $L=20/N$,
+in which no billboard mediator has both leakage at most $0.1$ and error at most $0.001$. One
+player has $2^{2N}$ types, and every other player has two.
+\end{theorem}
+
+\begin{proof}
+Actions are $\pm1$. \emph{Voters} $j=1,\dots,N$ have types $b_j=\pm1$ and payoff $1$ if $a_j=b_j$ and
+$0$ otherwise. By the Gilbert--Varshamov bound there is a set $C\subseteq\{\pm1\}^N$ with
+$\log_2|C|\ge0.531N$ in which any two points differ in at least $N/10$ coordinates. For
+$c\in C$ let $w(c)\in\{0,1\}^N$ mark the coordinates where $c$ equals $-1$. For $u\in\{0,1\}^N$ let
+\[
+\chi_u(c)=(-1)^{u\cdot w(c)}.
+\]
+The type of player~$0$ is a pair $(z,u)$ with $z\in\{\pm1\}^N$ and $u\in\{0,1\}^N$, the vector $u=0$
+included. If $u$ is uniform over all of $\{0,1\}^N$, then $\E_u\chi_u(c)\chi_u(c')=0$ for $c\ne c'$ in
+$C$. Write $zc$ for the coordinatewise product, $\dist$ for the Hamming distance, and
+\[
+F_{z,u}(y)=\sum_{c\in C}\chi_u(c)\,\max\Bigl(0,\,1-\frac{40}N\dist(y,zc)\Bigr),\qquad y\in\{\pm1\}^N.
+\]
+Player~$0$ has payoff $\frac12+\frac12a_0F_{z,u}(a_1,\dots,a_N)$.
+
+\emph{Largeness.} The bumps have radius less than $N/40$ and their centres are at distance at least
+$N/10$, so at most one term of the sum is nonzero and $|F_{z,u}|\le1$. If one flip led from the
+support of one bump to that of another, the centres would be at distance less than $N/20+1\le N/10$, a
+contradiction. So one flip changes $F_{z,u}$ by at most $40/N$, and the payoff by at most $20/N$. The
+voters' payoffs do not depend on others.
+
+Suppose now that a billboard mediator has leakage $\tau\le0.1$ and error $\eta\le0.001$.
+
+\emph{(i) Accuracy.} Let $c\in C$ and let the voters' types be $b=zc$, so that
+$F_{z,u}(b)=\chi_u(c)$. Under honest play each voter plays $b_j$ except with probability at most
+$\eta$, because she could play $b_j$ always. Hence $\E|F_{z,u}(a)-F_{z,u}(b)|\le40\eta$. Comparing
+player~$0$ with her two constant actions gives
+$\E a_0F_{z,u}(a)\ge|\E F_{z,u}(a)|-2\eta$. Together,
+\[
+\E a_0\chi_u(c)\ge1-82\eta .
+\]
+
+\emph{(ii) Removing her report from the record.} Let $H(R,z,u)$ be the mean of $a_0$ given $R$ when
+she reports $(z,u)$. Replace $R$ by a record drawn as if player~$0$ had reported a fixed type $x_0$.
+Since $H\chi_u(c)\in[-1,1]$, this costs at most $2\tau$:
+\[
+\E H(R,z,u)\chi_u(c)\ge q:=1-82\eta-2\tau ,
+\]
+where the law of $R$ now depends on $b$ only.
+
+\emph{(iii) The record identifies the codeword.} Draw $b$ uniformly from $\{\pm1\}^N$, $c$ uniformly
+from $C$ and $u$ uniformly, all independent, and set $z=bc$. Then $z$ is independent of $c$, and
+$b=zc$. Let $\pi$ be the conditional law of $c$ given $(R,z)$. Since $u$ is independent of $(R,z,c)$,
+\[
+q\le\E\Bigl|\sum_c\pi(c)\chi_u(c)\Bigr|\le\E\Bigl(\sum_c\pi(c)^2\Bigr)^{1/2}
+\le\E\bigl(\max_c\pi(c)\bigr)^{1/2}.
+\]
+By Jensen's inequality, the best guess of $c$ from $(R,z)$ is right with probability at least $q^2$.
+By Fano's inequality, in bits, $I(c;R\mid z)\ge0.531\,q^2N-1$.
+
+\emph{(iv) The record cannot carry that much.} Given $z$, the points $b$ and $c$ determine each other,
+and $R$ depends on $z$ only through $b$. So $I(c;R\mid z)=I(b;R\mid z)\le I(b;R)$. The bits $b_j$ are
+independent, so $I(b;R)\le\sum_jI(b_j;R\mid b_{-j})$, where $b_{-j}$ are the other bits. Each term is a
+Jensen--Shannon divergence between two laws of $R$ whose total variation distance is at most $\tau$.
+In bits it is at most that distance. Hence $I(b;R)\le\tau N$.
+
+Together, $0.531\,q^2\le\tau+1/N$. But $q\ge0.718$ makes the left side at least $0.273$, and the right
+side is at most $0.15$. This is a contradiction.
+\end{proof}
+
+\paragraph{Scope.}
+Theorem~\ref{thm:public} does not exclude a jointly private choice of an approximate Nash equilibrium
+whose record is not of this kind. It does not touch the mediators of Sections~\ref{sec:short}
+and~\ref{sec:mediator} either: given their full internal record the drawn round is known, and that record
+does not have small leakage as a whole. The proof needs very many types. A version with fewer types,
+in which groups of voters share a type, seems plausible, but we have not proved one.
+
+\paragraph{Related separations.}
+Aliakbarpour, Bairaktari, Smith, Swanberg and Ullman \cite{ABSSU25} separate billboard algorithms from
+general jointly private ones for problems of estimation and classification. The reason is similar to
+ours: a billboard does not know which question a person will ask, so it must answer them all. We know of
+no earlier statement of this kind about mediators.
+
+\section{Prior work, and what each paper leaves}\label{sec:related}
+
+\begin{itemize}
+\item \emph{Kearns, Pai, Roth and Ullman} \cite{KPRU14} introduced joint differential privacy and private
+no-regret play for large games. The first arXiv version (2012, Theorem~12) says that any jointly private
+mechanism that computes an approximate correlated equilibrium makes truthful reporting followed by
+obedience an approximate equilibrium. The argument overlooks double deviations, a lie followed by
+disobedience. The third version assumes that types can be verified.
+\item \emph{Kearns, Pai, Rogers, Roth and Ullman} \cite{KPRRU15} merged that paper with \cite{RR14}. Their
+Section~5.3 gives the private play that we use, for any learner. Their Section~6.4 shows by an example
+that a private correlated equilibrium need not resist a lie followed by disobedience, and states the
+question. Low swap regret alone gives a correlated equilibrium, which does not exclude such an example. The
+multi-scale learner does.
+\item \emph{Rogers and Roth} \cite{RR14} gave the first weak mediators, for large congestion games. Other games
+are left open.
+\item \emph{Cummings, Kearns, Roth and Wu} \cite{CKRW15} gave weak mediators for aggregative games of low
+dimension, with infinite type spaces, and asked about every large game. A related
+notion is the coordination complexity of \cite{CLRRW16}, the length of the shortest broadcast that
+coordinates the players. That is the billboard route, and Theorem~\ref{thm:public} concerns its limits.
+\item \emph{Dagan, Daskalakis, Fishelson and Golowich} \cite{DDFG24} and, independently, \emph{Peng and
+Rubinstein} \cite{PR24} found the multi-scale learner. Its regret bound against swaps goes through the
+best fixed action on each block.
+\item \emph{Peng and Rubinstein} \cite[Theorem~4.1]{PR24b} run it separately for each type of a Bayesian
+game. The number of rounds does not depend on the number of types. There is a prior, and there are no
+reports and no privacy.
+\item \emph{Fujii} \cite{Fujii25} links regret against misreports followed by any use to communication
+equilibria (Theorem~2.3), and shows that strategic-form correlated equilibria are communication
+equilibria (Proposition~G.17). There is a prior and no privacy. The regret lower bound in Theorem~4.1
+there assumes that the number of rounds is at least of order $m^2\ln m$ for $m$ types, so it does not
+conflict with our bounds.
+\item \emph{Ramalingam, Bastani and Roth} \cite{RBR26} show that low swap regret makes recommendations
+credible to a sequence of agents who are uncertain about their position in the sequence. The hidden round plays a
+similar role here. Their agents do not report types.
+\item \emph{Azrieli and Shmaya} \cite{AS13} show, with complete information, that $1/\sqrt n$ is, up to a
+logarithm, the influence at which pure approximate equilibria can cease to exist.
+\end{itemize}
+
+We are not aware of an earlier statement of the answer to the question of \cite{KPRRU15}, of
+Theorem~\ref{thm:lower}, or of Theorem~\ref{thm:public}.
+
+\section{Limits and open questions}\label{sec:limits}
+
+\emph{The bound is vacuous for realistic $n$.} For $L=1/n$ and $k=2$, the bound of
+Proposition~\ref{prop:general}, minimised numerically over $D$, $M$ and $\sigma$, is
+\begin{center}
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$n$ & $10^4$ & $10^6$ & $10^8$ & $10^{10}$ & $10^{12}$ & $10^{20}$ & $10^{40}$\\
+\midrule
+bound & $>1$ & $0.80$ & $0.60$ & $0.48$ & $0.40$ & $0.24$ & $0.12$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Payoffs lie in $[0,1]$, so a bound above $1$ says nothing. The closed form \eqref{eq:rate} first drops
+below $1$ near $n=10^{30}$.
+
+\emph{Not covered.} Coalitions: two players who share recommendations drawn at different scales escape
+Lemma~\ref{lem:step1}. Payoffs that depend on the types of others. Publication of the simulated play or
+of the drawn round. The note also does not give a private computation of a Nash equilibrium of every
+large game, which is the route proposed in \cite{CKRW15}.
+
+\emph{Open.}
+\begin{enumerate}
+\item Is there a polynomial rate, $C_k(L\sqrt n)^c$ for some constant $c>0$, for unlimited types? The
+number of rounds of the learner is exponential in $1/\text{error}$. For swap regret with an action set
+that is large compared with the number of rounds this is unavoidable up to the power
+\cite[Theorems~1.7 and~C.1]{DDFG24}. Here the type set is unlimited but the number of actions is fixed, so
+those theorems do not apply as stated. Nor would an analogue for this learner bind every mediator.
+\item Can the factor $\sqrt k$ in $L\sqrt{nk}$ be replaced by a logarithm?
+\item Can an approximate Nash equilibrium of every large game be chosen with joint privacy?
+\item Is there a version that resists small coalitions?
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\appendix
+
+\section{The calculation for the rate}\label{app:rate}
+
+\begin{proof}[Proof of Corollary~\ref{cor:rate}]
+Let $\kappa=2+\ln\Lambda+\frac12\ln\ln(k+2)$. Since $\Lambda\ge1$ and $k\ge2$, $\kappa\ge2$. Let $D$ and
+$M$ be as in \eqref{eq:params}.
+
+If $D=0$ then $\Lambda<\kappa$, the claimed bound $6\kappa/\Lambda$ exceeds $1$, and there is nothing
+to prove. Let $D\ge1$. Since $D^2\ln k\ge\ln2>1/2.4$, we have $M\le4.6D^2\ln k+1\le7D^2\ln k$.
+
+\emph{Second term of \eqref{eq:main}.} It is at most
+$\frac3{\sqrt2}\cdot\frac1{\sqrt{4.6}\,D}<\frac1D$.
+
+\emph{Third term.} It equals $e^{-\Lambda}M^{D/2}$, so it is at most $1/D$ if
+$\frac D2\ln M+\ln D\le\Lambda$. We have
+\[
+\tfrac D2\ln M+\ln D\le D\bigl(\tfrac12\ln7+\ln D+\tfrac12\ln\ln k\bigr)+\ln D
+\le D\bigl(2+\ln\Lambda+\tfrac12\ln\ln(k+2)\bigr)=D\kappa\le\Lambda ,
+\]
+because $\frac12\ln7<1$, $\ln D\le D$ and $D\le\Lambda$.
+
+The error is therefore at most $3/D$. Since $\lfloor y\rfloor\ge y/2$ for $y\ge1$, this is at most
+$6\kappa/\Lambda$.
+\end{proof}
+
+\paragraph{Number of evaluations.}
+Let $L'=\max(L,1/n)$ and $L'\sqrt{nk}\le1/e$, and use $L'$ for $L$ in \eqref{eq:params}. If $D=0$, any
+fixed recommendation will do. If $D\ge1$, the third term is at most $1/D\le1$, so
+$S=M^D\le1/(L'^2nk)\le n/k$. A round needs $nk$ evaluations, which makes at most $n^2$ in total.
+
+\section{Proof of the lower bound}\label{app:lower}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+\emph{The game.} Let $H=(h_{jB})$ be a $d\times d$ Hadamard matrix: entries $\pm1$ and
+$H^{\mathsf T}H=dI$. All actions are $\pm1$, and $\clip(x)$ is $x$ truncated to $[-1,1]$.
+\begin{itemize}
+\item Follower $j$ has one type. Her action is $m_j$ and her payoff is
+$\frac12+\frac12m_j\clip(LZ_j)$, where $Z_j=\sum_Bh_{jB}a_B$.
+\item Leader $B$ has type $t_B\in\{\pm1\}$. Her action is $a_B$ and her payoff is
+$\frac12\mathbf 1[a_B=t_B]+\frac14-\frac{t_B}4\clip(2LX_B)$, where $X_B=\sum_jh_{jB}m_j$.
+\end{itemize}
+Payoffs lie in $[0,1]$. A switch by one other player moves $Z_j$ or $X_B$ by $2$, hence a payoff by at
+most $L$.
+
+Let a mediator have error $\eps$, and suppose, for a contradiction, that $\eps<\theta/64$, where
+$\theta=L\sqrt d\le1/32$. We use only two kinds of deviation: to opt out and play a fixed action,
+and to report truthfully and play a fixed action whatever is recommended. Both are available against
+a strong mediator.
+
+\emph{Step 1, incentives.} Let $\phi_B(t)=\E\clip(2LX_B)$ when all report $t$ and obey. At a profile
+where $t_B=+1$, leader $B$ gets at most $\frac34-\frac14\phi_B(t)$ from honesty. If she opts out and
+plays $+1$ she gets $\frac34-\frac14\phi_B(\bot,t_{-B})$, where $\bot$ is the opt-out. So
+$\phi_B(t)\le\phi_B(\bot,t_{-B})+4\eps$. In the same way, $\phi_B(t)\ge\phi_B(\bot,t_{-B})-4\eps$ if
+$t_B=-1$. So changing her type from $+1$ to $-1$ lowers $\phi_B$ by at most $8\eps$. Now let the type
+profile be $b$, uniform in $\{\pm1\}^d$. Then $\E b_B\phi_B(b)\le4\eps$, and
+\begin{equation}\label{eq:lb1}
+\E\sum_Bb_B\phi_B(b)\le4d\eps .
+\end{equation}
+
+\emph{Step 2, equilibrium.} Fix the type profile $b$ and let $W_j=\sum_Bh_{jB}b_B$. A leader's own
+action does not affect the others, so comparison with the constant action $b_B$ gives
+$\Pr(a_B\ne b_B)\le2\eps$. Let $e=(a_B-b_B)_B$. Then $\E\|e\|^2\le8d\eps$. With
+$D_j=\E|\clip(LZ_j)-\clip(LW_j)|$ and the Cauchy--Schwarz inequality,
+\[
+\sum_jD_j\le L\sqrt d\,\E\|He\|=Ld\,\E\|e\|\le Ld\sqrt d\,\sqrt{8\eps}.
+\]
+Comparing follower $j$ with her two constant actions gives
+$\E m_j\clip(LZ_j)\ge|\E\clip(LZ_j)|-2\eps$. Let $V_j$ be $W_j$ truncated to $[-1/L,1/L]$, so that
+$\clip(LW_j)=LV_j$. Then
+\[
+L\,\E m_jV_j\ge L|V_j|-2D_j-2\eps .
+\]
+Now average over $b$. Since $\E W_j^2=d$ and $(|w|-1/L)^+\le Lw^2$, we have $\E|W_j-V_j|\le Ld$. By
+Khintchine's inequality with the best constant, $\E|W_j|\ge\sqrt{d/2}$. Because
+$\sum_Bb_BX_B=\sum_jm_jW_j$, summing over $j$ gives
+\begin{equation}\label{eq:lb2}
+\E\sum_Bb_BX_B\ge d\sqrt d\,\Bigl[\frac1{\sqrt2}-2\theta-2\sqrt{8\eps}-\frac{2\eps}\theta\Bigr].
+\end{equation}
+
+\emph{Step 3, combination.} We have $|\clip(x)-x|\le x^2$ and $\sum_BX_B^2=\|H^{\mathsf T}m\|^2=d^2$.
+Hence
+\[
+\E\sum_Bb_B\phi_B(b)\ge2L\,\E\sum_Bb_BX_B-4L^2d^2 ,
+\qquad 4L^2d^2=2Ld\sqrt d\cdot2\theta .
+\]
+With \eqref{eq:lb2} the right side is at least $2Ld\sqrt d$ times
+\[
+\frac1{\sqrt2}-4\theta-2\sqrt{8\eps}-\frac{2\eps}\theta
+\ge0.707-\frac18-\frac18-\frac1{32}>\frac38 ,
+\]
+because $\theta\le1/32$ and $\eps<\theta/64\le2^{-11}$. With \eqref{eq:lb1},
+$4d\eps\ge\frac34Ld\sqrt d$, so $\eps\ge\frac3{16}\theta>\theta/64$. This is a contradiction.
+
+\emph{All $n$.} Let $d$ be the largest power of $2$ with $2d\le n$. Then $d>n/4$. Add $n-2d$ players
+whose payoffs are constant and who influence nobody. The error is at least
+$L\sqrt d/64\ge L\sqrt n/128$.
+\end{proof}
+
+\end{document}
