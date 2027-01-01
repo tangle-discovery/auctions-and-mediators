@@ -12,7 +12,7 @@ For every number *n* of bidders with private XOS values there is a randomized au
 **2. Honest mediators in large games** ([note](papers/honest-mediators/main.pdf), [explained](https://drewstone.github.io/research/honest-mediators-large-games/)).
 For a fixed number of actions, a mediator that cannot verify any report can still make honesty an approximate equilibrium in every game where one player's influence *L* satisfies *L*√*n* → 0. That condition is exact. The note combines two known results, by Kearns, Pai, Rogers, Roth and Ullman (2015) and by Peng and Rubinstein (2024), and its error bound falls very slowly.
 
-**3. Rounding algorithms become simple auctions with the same guarantee** ([paper](papers/rounding-to-auctions/main.pdf), [explained](https://drewstone.github.io/research/rounding-algorithms-to-simple-auctions/)).
+**3. Rounding algorithms become simple auctions with the same guarantee** ([paper](papers/rounding-to-auctions/main.pdf)).
 A rounding algorithm settles the conflicts between bidders who ask for overlapping sets of items, so that each keeps a share *b* of what it asked for. If it looks only at the requests, at how often each bidder asks for each item on average, and at its own coins, it becomes a randomized auction with short bids. The auctioneer needs no knowledge of how values are distributed, only an upper bound on them, and every approximate Bayes-Nash equilibrium has welfare at least *b* times the optimum, minus any small *d*. Three uses:
 
 - 13/17 of the optimum for two monotone submodular bidders who know each other's values.
