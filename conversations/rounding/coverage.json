@@ -3,9 +3,9 @@
  "unit": "characters of decoded text",
  "by_kind": {
   "the program's own records": {
-   "original": 1427469,
-   "kept": 1402204,
-   "percent": 98.23
+   "original": 1456745,
+   "kept": 1279273,
+   "percent": 87.82
   },
   "thinking text": {
    "original": 4566,
@@ -19,23 +19,23 @@
   },
   "messages, briefs, reports, summaries": {
    "original": 194822,
-   "kept": 174362,
-   "percent": 89.5
+   "kept": 173890,
+   "percent": 89.26
   },
   "commands and files written": {
    "original": 1811237,
-   "kept": 1807181,
-   "percent": 99.78
+   "kept": 1807047,
+   "percent": 99.77
   },
   "results of commands, files, searches": {
    "original": 4117224,
-   "kept": 2875675,
-   "percent": 69.84
+   "kept": 2871583,
+   "percent": 69.75
   },
   "results, second copy kept by the program": {
    "original": 4917459,
-   "kept": 3499371,
-   "percent": 71.16
+   "kept": 3495389,
+   "percent": 71.08
   },
   "pictures": {
    "original": 76994240,
@@ -43,38 +43,38 @@
    "percent": 100.0
   },
   "loaded at the start (instructions, skills, settings, tool texts)": {
-   "original": 3328918,
-   "kept": 104590,
-   "percent": 3.14
+   "original": 3328986,
+   "kept": 102613,
+   "percent": 3.08
   },
   "second copy of the messages (what was sent to the model)": {
    "original": 4176012,
-   "kept": 2305029,
-   "percent": 55.2
+   "kept": 2286888,
+   "percent": 54.76
   }
  },
  "all": {
-  "original": 100661683,
-  "kept": 89167218,
-  "percent": 88.58
+  "original": 100691027,
+  "kept": 89015489,
+  "percent": 88.4
  },
  "all_without_pictures": {
-  "original": 23667443,
-  "kept": 12172978,
-  "percent": 51.43
+  "original": 23696787,
+  "kept": 12021249,
+  "percent": 50.73
  },
  "own_work": {
-  "what": "all text except what was cut as other people's text, as a file loaded at the start, or as a sealed signature",
-  "original": 12281921,
-  "kept": 12172978,
-  "percent": 99.11
+  "what": "all text except what was cut as other people's text, as a file loaded at the start, as a sealed signature, or as a checksum",
+  "original": 12185722,
+  "kept": 12021249,
+  "percent": 98.65
  },
- "sha_recomputed": 3051,
+ "sha_recomputed": 864,
  "cuts": {
   "start-file": {
-   "count": 7186,
-   "characters": 4464820,
-   "what": "private instruction, memory, skill, tool-text and settings files that the program loads at the start, and the standard messages the program itself adds later (reminders, notices); files are replaced by kind, length and SHA-256; no SHA-256 for names so short that they could be guessed"
+   "count": 7216,
+   "characters": 4464910,
+   "what": "private instruction, memory, skill, tool-text and settings files that the program loads at the start, and the standard messages the program itself adds later (reminders, notices); files are replaced by kind, length and SHA-256; no SHA-256 for texts under 1,000 characters, which could be guessed from it"
   },
   "sealed": {
    "count": 326,
@@ -102,19 +102,24 @@
    "what": "the user name, mostly inside paths and file listings"
   },
   "account": {
-   "count": 123,
-   "characters": 8164,
+   "count": 138,
+   "characters": 8374,
    "what": "an account or organization id, the use and limits of the account's plan, the list price of a run, and session settings printed by a command"
   },
   "private": {
-   "count": 20,
-   "characters": 5477,
-   "what": "private remarks, file names of a private folder, and the time zone"
+   "count": 3445,
+   "characters": 63398,
+   "what": "private remarks, file names of a private folder, what the briefs say about the person, sentences about what to leave out of a text, local clock times and the time zone, sign-in and permission fields"
   },
   "email": {
    "count": 29,
    "characters": 816,
    "what": "an email address, mostly of the authors of cited papers"
+  },
+  "checksum": {
+   "count": 1969,
+   "characters": 125453,
+   "what": "a checksum that the program kept of a text which is not here whole; from it a short text, such as a clock time, could be guessed. The same number, as in `message 12`, means the same text within one file"
   }
  },
  "files": {
@@ -122,14 +127,14 @@
    "agent": "reduction-1",
    "original_lines": "all",
    "lines": 1959,
-   "unchanged_lines": 1902,
-   "lines_with_marked_cuts": 57,
+   "unchanged_lines": 1883,
+   "lines_with_marked_cuts": 76,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 2666931,
-   "kept": 1629245,
-   "percent": 61.09,
-   "percent_without_pictures": 37.64
+   "characters": 2668874,
+   "kept": 1628230,
+   "percent": 61.01,
+   "percent_without_pictures": 37.59
   },
   "02-plain-claude-code-recipe-2": {
    "agent": "reduction-2",
@@ -1590,14 +1595,14 @@
     1472
    ],
    "lines": 1454,
-   "unchanged_lines": 1396,
-   "lines_with_marked_cuts": 58,
+   "unchanged_lines": 1366,
+   "lines_with_marked_cuts": 88,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 6606035,
-   "kept": 5987925,
-   "percent": 90.64,
-   "percent_without_pictures": 50.22
+   "characters": 6608249,
+   "kept": 5986833,
+   "percent": 90.6,
+   "percent_without_pictures": 50.19
   },
   "02-plain-claude-code-recipe-2-helper-referee": {
    "agent": "reduction-2",
@@ -1622,183 +1627,183 @@
     1429
    ],
    "lines": 18,
-   "unchanged_lines": 14,
-   "lines_with_marked_cuts": 4,
+   "unchanged_lines": 8,
+   "lines_with_marked_cuts": 10,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 136408,
-   "kept": 63460,
-   "percent": 46.52,
-   "percent_without_pictures": 46.52
+   "characters": 136672,
+   "kept": 63254,
+   "percent": 46.28,
+   "percent_without_pictures": 46.28
   },
   "03-referee-of-the-first-proof": {
    "agent": "afc48711",
    "original_lines": "all",
    "lines": 53,
-   "unchanged_lines": 10,
-   "lines_with_marked_cuts": 43,
+   "unchanged_lines": 2,
+   "lines_with_marked_cuts": 51,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 619966,
-   "kept": 279232,
-   "percent": 45.04,
-   "percent_without_pictures": 45.04
+   "characters": 620349,
+   "kept": 276185,
+   "percent": 44.52,
+   "percent_without_pictures": 44.52
   },
   "04-referee-of-the-second-proof": {
    "agent": "a4c649e8",
    "original_lines": "all",
    "lines": 50,
-   "unchanged_lines": 9,
-   "lines_with_marked_cuts": 41,
+   "unchanged_lines": 3,
+   "lines_with_marked_cuts": 47,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 700152,
-   "kept": 266414,
-   "percent": 38.05,
-   "percent_without_pictures": 38.05
+   "characters": 700487,
+   "kept": 263742,
+   "percent": 37.65,
+   "percent_without_pictures": 37.65
   },
   "05-referee-known-values-and-13-17": {
    "agent": "a3c58343",
    "original_lines": "all",
    "lines": 112,
-   "unchanged_lines": 18,
-   "lines_with_marked_cuts": 94,
+   "unchanged_lines": 5,
+   "lines_with_marked_cuts": 107,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1228369,
-   "kept": 408568,
-   "percent": 33.26,
-   "percent_without_pictures": 33.26
+   "characters": 1229579,
+   "kept": 400539,
+   "percent": 32.58,
+   "percent_without_pictures": 32.58
   },
   "06-is-it-known": {
    "agent": "a9225cc5",
    "original_lines": "all",
    "lines": 315,
-   "unchanged_lines": 46,
-   "lines_with_marked_cuts": 269,
+   "unchanged_lines": 18,
+   "lines_with_marked_cuts": 297,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 3180313,
-   "kept": 1326227,
-   "percent": 41.7,
-   "percent_without_pictures": 41.7
+   "characters": 3184101,
+   "kept": 1311987,
+   "percent": 41.2,
+   "percent_without_pictures": 41.2
   },
   "07-voluntary-participation": {
    "agent": "a1917c48",
    "original_lines": "all",
    "lines": 117,
-   "unchanged_lines": 21,
-   "lines_with_marked_cuts": 96,
+   "unchanged_lines": 3,
+   "lines_with_marked_cuts": 114,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 4376685,
-   "kept": 3704892,
-   "percent": 84.65,
-   "percent_without_pictures": 54.07
+   "characters": 4377955,
+   "kept": 3694266,
+   "percent": 84.38,
+   "percent_without_pictures": 53.71
   },
   "08-complements-and-few-rivals": {
    "agent": "afff55e9",
    "original_lines": "all",
    "lines": 162,
-   "unchanged_lines": 25,
-   "lines_with_marked_cuts": 137,
+   "unchanged_lines": 8,
+   "lines_with_marked_cuts": 154,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1697877,
-   "kept": 660315,
-   "percent": 38.89,
-   "percent_without_pictures": 38.89
+   "characters": 1699784,
+   "kept": 649065,
+   "percent": 38.19,
+   "percent_without_pictures": 38.19
   },
   "09-referee-voluntary-participation": {
    "agent": "a4d0c59f",
    "original_lines": "all",
    "lines": 85,
-   "unchanged_lines": 16,
-   "lines_with_marked_cuts": 69,
+   "unchanged_lines": 6,
+   "lines_with_marked_cuts": 79,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 968442,
-   "kept": 542187,
-   "percent": 55.99,
-   "percent_without_pictures": 55.99
+   "characters": 969262,
+   "kept": 537625,
+   "percent": 55.47,
+   "percent_without_pictures": 55.47
   },
   "10-referee-two-uses": {
    "agent": "a4b80808",
    "original_lines": "all",
    "lines": 137,
-   "unchanged_lines": 21,
-   "lines_with_marked_cuts": 116,
+   "unchanged_lines": 9,
+   "lines_with_marked_cuts": 128,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1461455,
-   "kept": 743193,
-   "percent": 50.85,
-   "percent_without_pictures": 50.85
+   "characters": 1463117,
+   "kept": 736317,
+   "percent": 50.33,
+   "percent_without_pictures": 50.33
   },
   "11-writes-the-paper": {
    "agent": "a5e39b75",
    "original_lines": "all",
    "lines": 423,
-   "unchanged_lines": 67,
-   "lines_with_marked_cuts": 356,
+   "unchanged_lines": 22,
+   "lines_with_marked_cuts": 401,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 37172876,
-   "kept": 36055090,
-   "percent": 96.99,
-   "percent_without_pictures": 65.95
+   "characters": 37177959,
+   "kept": 36028538,
+   "percent": 96.91,
+   "percent_without_pictures": 65.75
   },
   "12-referee-of-the-limits": {
    "agent": "ac6ff1e2",
    "original_lines": "all",
    "lines": 122,
-   "unchanged_lines": 18,
-   "lines_with_marked_cuts": 104,
+   "unchanged_lines": 7,
+   "lines_with_marked_cuts": 115,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1347108,
-   "kept": 784097,
-   "percent": 58.21,
-   "percent_without_pictures": 58.21
+   "characters": 1348545,
+   "kept": 779535,
+   "percent": 57.81,
+   "percent_without_pictures": 57.81
   },
   "13-referee-one-auction-for-few-rivals": {
    "agent": "a4145e6f",
    "original_lines": "all",
    "lines": 124,
-   "unchanged_lines": 20,
-   "lines_with_marked_cuts": 104,
+   "unchanged_lines": 8,
+   "lines_with_marked_cuts": 116,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1099897,
-   "kept": 696271,
-   "percent": 63.3,
-   "percent_without_pictures": 63.3
+   "characters": 1101362,
+   "kept": 691643,
+   "percent": 62.8,
+   "percent_without_pictures": 62.8
   },
   "14-last-referee-of-the-paper": {
    "agent": "a780aa70",
    "original_lines": "all",
    "lines": 185,
-   "unchanged_lines": 29,
-   "lines_with_marked_cuts": 156,
+   "unchanged_lines": 6,
+   "lines_with_marked_cuts": 179,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 15571732,
-   "kept": 14843781,
-   "percent": 95.33,
-   "percent_without_pictures": 55.59
+   "characters": 15574102,
+   "kept": 14822771,
+   "percent": 95.18,
+   "percent_without_pictures": 55.26
   },
   "15-last-edits-checks-and-release": {
    "agent": "a30ef6f4",
    "original_lines": "all",
    "lines": 244,
-   "unchanged_lines": 34,
-   "lines_with_marked_cuts": 210,
+   "unchanged_lines": 5,
+   "lines_with_marked_cuts": 239,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 21827437,
-   "kept": 21176321,
-   "percent": 97.02,
-   "percent_without_pictures": 66.39
+   "characters": 21830630,
+   "kept": 21144959,
+   "percent": 96.86,
+   "percent_without_pictures": 66.03
   }
  },
  "agents_left_out": [
@@ -1946,9 +1951,9 @@
   },
   "by_kind": {
    "the program's own records": {
-    "original": 51653,
-    "kept": 51169,
-    "percent": 99.06
+    "original": 52672,
+    "kept": 50648,
+    "percent": 96.16
    },
    "thinking text": {
     "original": 642,
@@ -1967,18 +1972,18 @@
    },
    "commands and files written": {
     "original": 100537,
-    "kept": 95045,
-    "percent": 94.54
+    "kept": 94491,
+    "percent": 93.99
    },
    "results of commands, files, searches": {
     "original": 87758,
-    "kept": 75142,
-    "percent": 85.62
+    "kept": 75027,
+    "percent": 85.49
    },
    "results, second copy kept by the program": {
     "original": 118084,
-    "kept": 114187,
-    "percent": 96.7
+    "kept": 113795,
+    "percent": 96.37
    }
   },
   "left_out_lines": 29900,

@@ -4,62 +4,62 @@
  "papers": "papers 1 and 2; paper 3 has its own file, see paper_3",
  "paper_3": {
   "file": "rounding/coverage.json",
-  "sha256": "d1dba0a801cfb51d20a4e1aacb872e589596c5e2f4b43c055f839c687c0dcad3",
+  "sha256": "b0c987d584f6927a3405bd31997d08aa8b727658ae69d636200fb359ae6b5af1",
   "agents": 16,
   "lines": 5560,
   "lead_session_lines": 100,
   "all": {
-   "original": 100661683,
-   "kept": 89167218,
-   "percent": 88.58
+   "original": 100691027,
+   "kept": 89015489,
+   "percent": 88.4
   },
   "all_without_pictures": {
-   "original": 23667443,
-   "kept": 12172978,
-   "percent": 51.43
+   "original": 23696787,
+   "kept": 12021249,
+   "percent": 50.73
   },
   "own_work": {
-   "what": "all text except what was cut as other people's text, as a file loaded at the start, or as a sealed signature",
-   "original": 12281921,
-   "kept": 12172978,
-   "percent": 99.11
+   "what": "all text except what was cut as other people's text, as a file loaded at the start, as a sealed signature, or as a checksum",
+   "original": 12185722,
+   "kept": 12021249,
+   "percent": 98.65
   }
  },
  "by_kind": {
   "the program's own records": {
-   "original": 2913947,
-   "kept": 2899008,
-   "percent": 99.49
+   "original": 2961482,
+   "kept": 2706950,
+   "percent": 91.41
   },
   "messages, briefs, reports, summaries": {
    "original": 500682,
-   "kept": 420023,
-   "percent": 83.89
+   "kept": 416512,
+   "percent": 83.19
   },
   "loaded at the start (instructions, skills, settings, tool texts)": {
-   "original": 6373609,
-   "kept": 272303,
-   "percent": 4.27
+   "original": 6374093,
+   "kept": 266736,
+   "percent": 4.18
   },
   "second copy of the messages (what was sent to the model)": {
    "original": 6644269,
-   "kept": 2658403,
-   "percent": 40.01
+   "kept": 2627711,
+   "percent": 39.55
   },
   "commands and files written": {
    "original": 2691098,
-   "kept": 2658974,
-   "percent": 98.81
+   "kept": 2658006,
+   "percent": 98.77
   },
   "results of commands, files, searches": {
    "original": 7070887,
-   "kept": 3829512,
-   "percent": 54.16
+   "kept": 3822784,
+   "percent": 54.06
   },
   "results, second copy kept by the program": {
    "original": 7581904,
-   "kept": 4070395,
-   "percent": 53.69
+   "kept": 4063816,
+   "percent": 53.6
   },
   "thinking text": {
    "original": 10852,
@@ -78,16 +78,16 @@
   }
  },
  "all": {
-  "original": 127504484,
-  "kept": 101831210,
-  "percent": 79.86
+  "original": 127552503,
+  "kept": 101585107,
+  "percent": 79.64
  },
  "all_without_pictures": {
-  "original": 41786480,
-  "kept": 16819470,
-  "percent": 40.25
+  "original": 41834499,
+  "kept": 16573367,
+  "percent": 39.62
  },
- "sha_recomputed": 5866,
+ "sha_recomputed": 1632,
  "cuts": {
   "others-text": {
    "count": 1741,
@@ -95,9 +95,9 @@
    "what": "text or printed pages of other people's papers and web pages beyond a short quotation; title, link, and the part that was read are named where the command shows them"
   },
   "start-file": {
-   "count": 13046,
-   "characters": 8232942,
-   "what": "private instruction, memory, skill, tool-text and settings files that the program loads at the start; replaced by kind, length and SHA-256; no SHA-256 for names so short that they could be guessed"
+   "count": 13152,
+   "characters": 8236410,
+   "what": "private instruction, memory, skill, tool-text and settings files that the program loads at the start; replaced by kind, length and SHA-256; no SHA-256 for texts under 1,000 characters, which could be guessed from it"
   },
   "sealed": {
    "count": 601,
@@ -105,8 +105,8 @@
    "what": "the signature of a thinking block: an unreadable, encrypted string that nobody can check; replaced by length and the start of its SHA-256"
   },
   "other-work": {
-   "count": 2474,
-   "characters": 456949,
+   "count": 2464,
+   "characters": 456489,
    "what": "other projects and other questions"
   },
   "host": {
@@ -120,13 +120,13 @@
    "what": "the user name, mostly inside paths and file listings"
   },
   "private": {
-   "count": 234,
-   "characters": 18119,
-   "what": "private remarks, and the time zone"
+   "count": 5811,
+   "characters": 130630,
+   "what": "private remarks, file names of a private folder, what the briefs say about the person, sentences about what to leave out of a text, local clock times and the time zone, sign-in and permission fields"
   },
   "account": {
-   "count": 60,
-   "characters": 7799,
+   "count": 113,
+   "characters": 8557,
    "what": "an account or organization id, and the use and limits of the account's plan"
   },
   "email": {
@@ -143,13 +143,18 @@
    "count": 4,
    "characters": 56,
    "what": "a network address"
+  },
+  "checksum": {
+   "count": 3055,
+   "characters": 193123,
+   "what": "a checksum that the program kept of a text which is not here whole; from it a short text, such as a clock time, could be guessed. The same number, as in `message 12`, means the same text within one file"
   }
  },
  "own_work": {
-  "what": "all text except what was cut as other people's text, as a file loaded at the start, or as a sealed signature",
-  "original": 17299204,
-  "kept": 16819470,
-  "percent": 97.23
+  "what": "all text except what was cut as other people's text, as a file loaded at the start, as a sealed signature, or as a checksum",
+  "original": 17153800,
+  "kept": 16573367,
+  "percent": 96.62
  },
  "files": {
   "01-referee-known-values": {
@@ -157,350 +162,350 @@
    "agent": "a5c250a1",
    "original_lines": "all",
    "lines": 94,
-   "unchanged_lines": 17,
-   "lines_with_marked_cuts": 77,
+   "unchanged_lines": 6,
+   "lines_with_marked_cuts": 88,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 884417,
-   "kept": 198906,
-   "percent": 22.49,
-   "percent_without_pictures": 22.49
+   "characters": 885409,
+   "kept": 194762,
+   "percent": 22.0,
+   "percent_without_pictures": 22.0
   },
   "02-proof-private-values": {
    "group": "auction",
    "agent": "a55a303c",
    "original_lines": "all",
    "lines": 66,
-   "unchanged_lines": 12,
-   "lines_with_marked_cuts": 54,
+   "unchanged_lines": 3,
+   "lines_with_marked_cuts": 63,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1093380,
-   "kept": 182232,
-   "percent": 16.67,
-   "percent_without_pictures": 16.67
+   "characters": 1093844,
+   "kept": 179052,
+   "percent": 16.37,
+   "percent_without_pictures": 16.37
   },
   "03-referee-rounding": {
    "group": "auction",
    "agent": "a4cb23ce",
    "original_lines": "all",
    "lines": 65,
-   "unchanged_lines": 8,
-   "lines_with_marked_cuts": 57,
+   "unchanged_lines": 2,
+   "lines_with_marked_cuts": 63,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1355282,
-   "kept": 205325,
-   "percent": 15.15,
-   "percent_without_pictures": 31.64
+   "characters": 1355890,
+   "kept": 202054,
+   "percent": 14.9,
+   "percent_without_pictures": 31.4
   },
   "04-referee-incentives": {
    "group": "auction",
    "agent": "a9e05453",
    "original_lines": "all",
    "lines": 96,
-   "unchanged_lines": 15,
-   "lines_with_marked_cuts": 81,
+   "unchanged_lines": 2,
+   "lines_with_marked_cuts": 94,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 603985,
-   "kept": 223522,
-   "percent": 37.01,
-   "percent_without_pictures": 37.01
+   "characters": 604752,
+   "kept": 216373,
+   "percent": 35.78,
+   "percent_without_pictures": 35.78
   },
   "05-writes-the-paper": {
    "group": "auction",
    "agent": "ae3a41d0",
    "original_lines": "all",
    "lines": 450,
-   "unchanged_lines": 74,
-   "lines_with_marked_cuts": 376,
+   "unchanged_lines": 24,
+   "lines_with_marked_cuts": 426,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 39218886,
-   "kept": 36728259,
-   "percent": 93.65,
-   "percent_without_pictures": 37.63
+   "characters": 39224456,
+   "kept": 36690662,
+   "percent": 93.54,
+   "percent_without_pictures": 37.39
   },
   "06-referee-of-the-paper": {
    "group": "auction",
    "agent": "a188f1a3",
    "original_lines": "all",
    "lines": 113,
-   "unchanged_lines": 18,
-   "lines_with_marked_cuts": 95,
+   "unchanged_lines": 6,
+   "lines_with_marked_cuts": 107,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1048922,
-   "kept": 491499,
-   "percent": 46.86,
-   "percent_without_pictures": 46.86
+   "characters": 1050215,
+   "kept": 485442,
+   "percent": 46.22,
+   "percent_without_pictures": 46.22
   },
   "07-second-referee-of-the-paper": {
    "group": "auction",
    "agent": "a0b334bb",
    "original_lines": "all",
    "lines": 153,
-   "unchanged_lines": 27,
-   "lines_with_marked_cuts": 126,
+   "unchanged_lines": 8,
+   "lines_with_marked_cuts": 145,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1898759,
-   "kept": 1160039,
-   "percent": 61.09,
-   "percent_without_pictures": 50.52
+   "characters": 1900512,
+   "kept": 1148830,
+   "percent": 60.45,
+   "percent_without_pictures": 49.83
   },
   "08-referee-two-bidders": {
    "group": "auction",
    "agent": "abb8c772",
    "original_lines": "all",
    "lines": 112,
-   "unchanged_lines": 18,
-   "lines_with_marked_cuts": 94,
+   "unchanged_lines": 7,
+   "lines_with_marked_cuts": 105,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1369981,
-   "kept": 848624,
-   "percent": 61.94,
-   "percent_without_pictures": 61.94
+   "characters": 1371125,
+   "kept": 842377,
+   "percent": 61.44,
+   "percent_without_pictures": 61.44
   },
   "09-voluntary-participation": {
    "group": "auction",
    "agent": "ad82a390",
    "original_lines": "all",
    "lines": 103,
-   "unchanged_lines": 17,
-   "lines_with_marked_cuts": 86,
+   "unchanged_lines": 5,
+   "lines_with_marked_cuts": 98,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1068643,
-   "kept": 620907,
-   "percent": 58.1,
-   "percent_without_pictures": 58.1
+   "characters": 1069648,
+   "kept": 614558,
+   "percent": 57.45,
+   "percent_without_pictures": 57.45
   },
   "10-referee-first-price-every-n": {
    "group": "auction",
    "agent": "ae05cee6",
    "original_lines": "all",
    "lines": 85,
-   "unchanged_lines": 15,
-   "lines_with_marked_cuts": 70,
+   "unchanged_lines": 7,
+   "lines_with_marked_cuts": 78,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 643530,
-   "kept": 248203,
-   "percent": 38.57,
-   "percent_without_pictures": 38.57
+   "characters": 644358,
+   "kept": 243651,
+   "percent": 37.81,
+   "percent_without_pictures": 37.81
   },
   "11-referee-participation": {
    "group": "auction",
    "agent": "a29d5083",
    "original_lines": "all",
    "lines": 78,
-   "unchanged_lines": 13,
-   "lines_with_marked_cuts": 65,
+   "unchanged_lines": 5,
+   "lines_with_marked_cuts": 73,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 926156,
-   "kept": 558310,
-   "percent": 60.28,
-   "percent_without_pictures": 60.28
+   "characters": 926840,
+   "kept": 553396,
+   "percent": 59.71,
+   "percent_without_pictures": 59.71
   },
   "12-writes-the-39-page-version": {
    "group": "auction",
    "agent": "a03d4af2",
    "original_lines": "all",
    "lines": 301,
-   "unchanged_lines": 45,
-   "lines_with_marked_cuts": 256,
+   "unchanged_lines": 17,
+   "lines_with_marked_cuts": 284,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 26883104,
-   "kept": 25825536,
-   "percent": 96.07,
-   "percent_without_pictures": 62.65
+   "characters": 26886516,
+   "kept": 25806284,
+   "percent": 95.98,
+   "percent_without_pictures": 62.47
   },
   "01-pairwise-games": {
    "group": "mediator",
    "agent": "ab0d868a",
    "original_lines": "all",
    "lines": 121,
-   "unchanged_lines": 20,
-   "lines_with_marked_cuts": 101,
+   "unchanged_lines": 3,
+   "lines_with_marked_cuts": 118,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1232766,
-   "kept": 354074,
-   "percent": 28.72,
-   "percent_without_pictures": 28.72
+   "characters": 1233945,
+   "kept": 347816,
+   "percent": 28.19,
+   "percent_without_pictures": 28.19
   },
   "02-referee-pairwise-proof": {
    "group": "mediator",
    "agent": "ab9297d6",
    "original_lines": "all",
    "lines": 102,
-   "unchanged_lines": 13,
-   "lines_with_marked_cuts": 89,
+   "unchanged_lines": 4,
+   "lines_with_marked_cuts": 98,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1059062,
-   "kept": 337408,
-   "percent": 31.86,
-   "percent_without_pictures": 31.86
+   "characters": 1060183,
+   "kept": 332937,
+   "percent": 31.4,
+   "percent_without_pictures": 31.4
   },
   "03-theorem-for-every-large-game": {
    "group": "mediator",
    "agent": "a4124952",
    "original_lines": "all",
    "lines": 123,
-   "unchanged_lines": 20,
-   "lines_with_marked_cuts": 103,
+   "unchanged_lines": 3,
+   "lines_with_marked_cuts": 120,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1315328,
-   "kept": 449683,
-   "percent": 34.19,
-   "percent_without_pictures": 34.19
+   "characters": 1316661,
+   "kept": 441232,
+   "percent": 33.51,
+   "percent_without_pictures": 33.51
   },
   "04-referee-of-the-theorem": {
    "group": "mediator",
    "agent": "a9c12cd1",
    "original_lines": "all",
    "lines": 80,
-   "unchanged_lines": 12,
-   "lines_with_marked_cuts": 68,
+   "unchanged_lines": 4,
+   "lines_with_marked_cuts": 76,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 749357,
-   "kept": 279204,
-   "percent": 37.26,
-   "percent_without_pictures": 37.26
+   "characters": 750018,
+   "kept": 275622,
+   "percent": 36.75,
+   "percent_without_pictures": 36.75
   },
   "05-is-it-known": {
    "group": "mediator",
    "agent": "ab245191",
    "original_lines": "all",
    "lines": 187,
-   "unchanged_lines": 28,
-   "lines_with_marked_cuts": 159,
+   "unchanged_lines": 6,
+   "lines_with_marked_cuts": 181,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1558908,
-   "kept": 624650,
-   "percent": 40.07,
-   "percent_without_pictures": 40.07
+   "characters": 1561219,
+   "kept": 606936,
+   "percent": 38.88,
+   "percent_without_pictures": 38.88
   },
   "06-writes-the-note": {
    "group": "mediator",
    "agent": "a97d33a2",
    "original_lines": "all",
    "lines": 342,
-   "unchanged_lines": 43,
-   "lines_with_marked_cuts": 299,
+   "unchanged_lines": 9,
+   "lines_with_marked_cuts": 333,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 24774307,
-   "kept": 22839478,
-   "percent": 92.19,
-   "percent_without_pictures": 39.02
+   "characters": 24778429,
+   "kept": 22815139,
+   "percent": 92.08,
+   "percent_without_pictures": 38.82
   },
   "07-referee-of-the-note": {
    "group": "mediator",
    "agent": "ac2196de",
    "original_lines": "all",
    "lines": 121,
-   "unchanged_lines": 20,
-   "lines_with_marked_cuts": 101,
+   "unchanged_lines": 7,
+   "lines_with_marked_cuts": 114,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 2155364,
-   "kept": 1456938,
-   "percent": 67.6,
-   "percent_without_pictures": 37.5
+   "characters": 2156763,
+   "kept": 1450958,
+   "percent": 67.27,
+   "percent_without_pictures": 37.09
   },
   "15-referee-of-the-upper-limit": {
    "group": "auction",
    "agent": "acf9cb14",
    "original_lines": "all",
    "lines": 95,
-   "unchanged_lines": 17,
-   "lines_with_marked_cuts": 78,
+   "unchanged_lines": 6,
+   "lines_with_marked_cuts": 89,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 933963,
-   "kept": 381368,
-   "percent": 40.83,
-   "percent_without_pictures": 40.83
+   "characters": 934950,
+   "kept": 376034,
+   "percent": 40.22,
+   "percent_without_pictures": 40.22
   },
   "00-chooses-the-questions": {
    "group": "both",
    "agent": "a705f322",
    "original_lines": "all",
    "lines": 93,
-   "unchanged_lines": 14,
-   "lines_with_marked_cuts": 79,
+   "unchanged_lines": 6,
+   "lines_with_marked_cuts": 87,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1061730,
-   "kept": 256059,
-   "percent": 24.12,
-   "percent_without_pictures": 24.12
+   "characters": 1063367,
+   "kept": 249153,
+   "percent": 23.43,
+   "percent_without_pictures": 23.43
   },
   "00-has-someone-answered-these": {
    "group": "both",
    "agent": "a2e13c86",
    "original_lines": "all",
    "lines": 295,
-   "unchanged_lines": 57,
-   "lines_with_marked_cuts": 238,
+   "unchanged_lines": 15,
+   "lines_with_marked_cuts": 280,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1994912,
-   "kept": 862025,
-   "percent": 43.21,
-   "percent_without_pictures": 43.21
+   "characters": 1998299,
+   "kept": 839839,
+   "percent": 42.03,
+   "percent_without_pictures": 42.03
   },
   "20-last-reader-of-both-papers": {
    "group": "both",
    "agent": "a1d114a8",
    "original_lines": "all",
    "lines": 148,
-   "unchanged_lines": 24,
-   "lines_with_marked_cuts": 124,
+   "unchanged_lines": 7,
+   "lines_with_marked_cuts": 141,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1967860,
-   "kept": 1033369,
-   "percent": 52.51,
-   "percent_without_pictures": 52.51
+   "characters": 1969580,
+   "kept": 1020867,
+   "percent": 51.83,
+   "percent_without_pictures": 51.83
   },
   "00-proposes-the-question": {
    "group": "mediator",
    "agent": "ac9dcdb5",
    "original_lines": "all",
    "lines": 101,
-   "unchanged_lines": 16,
-   "lines_with_marked_cuts": 85,
+   "unchanged_lines": 5,
+   "lines_with_marked_cuts": 96,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 959995,
-   "kept": 213000,
-   "percent": 22.19,
-   "percent_without_pictures": 22.19
+   "characters": 961710,
+   "kept": 206200,
+   "percent": 21.44,
+   "percent_without_pictures": 21.44
   },
   "00-referee-of-the-proposal": {
    "group": "mediator",
    "agent": "ad99acc9",
    "original_lines": "all",
    "lines": 72,
-   "unchanged_lines": 11,
-   "lines_with_marked_cuts": 61,
+   "unchanged_lines": 5,
+   "lines_with_marked_cuts": 67,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 738427,
-   "kept": 196604,
-   "percent": 26.62,
-   "percent_without_pictures": 26.62
+   "characters": 739601,
+   "kept": 192092,
+   "percent": 25.97,
+   "percent_without_pictures": 25.97
   },
   "13-plain-claude-code-auction-1": {
    "group": "auction",
@@ -1976,14 +1981,14 @@
     1490
    ],
    "lines": 1468,
-   "unchanged_lines": 1422,
-   "lines_with_marked_cuts": 46,
+   "unchanged_lines": 1386,
+   "lines_with_marked_cuts": 82,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 4005946,
-   "kept": 3268908,
-   "percent": 81.6,
-   "percent_without_pictures": 44.02
+   "characters": 4007876,
+   "kept": 3268058,
+   "percent": 81.54,
+   "percent_without_pictures": 43.99
   },
   "13-plain-claude-code-auction-1-helper-referee": {
    "group": "auction",
@@ -2013,14 +2018,14 @@
     1288
    ],
    "lines": 22,
-   "unchanged_lines": 17,
-   "lines_with_marked_cuts": 5,
+   "unchanged_lines": 10,
+   "lines_with_marked_cuts": 12,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 168870,
-   "kept": 77502,
-   "percent": 45.89,
-   "percent_without_pictures": 45.89
+   "characters": 169178,
+   "kept": 77350,
+   "percent": 45.72,
+   "percent_without_pictures": 45.72
   },
   "14-plain-claude-code-auction-2": {
    "group": "auction",
@@ -4367,14 +4372,14 @@
     2367
    ],
    "lines": 2339,
-   "unchanged_lines": 2307,
-   "lines_with_marked_cuts": 32,
+   "unchanged_lines": 2285,
+   "lines_with_marked_cuts": 54,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1689498,
-   "kept": 629126,
-   "percent": 37.24,
-   "percent_without_pictures": 37.24
+   "characters": 1690857,
+   "kept": 628555,
+   "percent": 37.17,
+   "percent_without_pictures": 37.17
   },
   "14-plain-claude-code-auction-2-helper-referee": {
    "group": "auction",
@@ -4410,28 +4415,28 @@
     2321
    ],
    "lines": 28,
-   "unchanged_lines": 25,
-   "lines_with_marked_cuts": 3,
+   "unchanged_lines": 19,
+   "lines_with_marked_cuts": 9,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 147737,
-   "kept": 67793,
-   "percent": 45.89,
-   "percent_without_pictures": 45.89
+   "characters": 148001,
+   "kept": 67662,
+   "percent": 45.72,
+   "percent_without_pictures": 45.72
   },
   "08-plain-claude-code-mediator-1": {
    "group": "mediator",
    "agent": "mediator-1",
    "original_lines": "all",
    "lines": 3130,
-   "unchanged_lines": 3093,
-   "lines_with_marked_cuts": 37,
+   "unchanged_lines": 3071,
+   "lines_with_marked_cuts": 59,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1904013,
-   "kept": 512472,
-   "percent": 26.92,
-   "percent_without_pictures": 26.92
+   "characters": 1905324,
+   "kept": 511891,
+   "percent": 26.87,
+   "percent_without_pictures": 26.87
   },
   "09-plain-claude-code-mediator-2": {
    "group": "mediator",
@@ -7481,14 +7486,14 @@
     3066
    ],
    "lines": 3042,
-   "unchanged_lines": 3013,
-   "lines_with_marked_cuts": 29,
+   "unchanged_lines": 2990,
+   "lines_with_marked_cuts": 52,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 1968078,
-   "kept": 642403,
-   "percent": 32.64,
-   "percent_without_pictures": 32.64
+   "characters": 1969351,
+   "kept": 641678,
+   "percent": 32.58,
+   "percent_without_pictures": 32.58
   },
   "09-plain-claude-code-mediator-2-helper-referee": {
    "group": "mediator",
@@ -7520,14 +7525,14 @@
     3039
    ],
    "lines": 24,
-   "unchanged_lines": 18,
-   "lines_with_marked_cuts": 6,
+   "unchanged_lines": 14,
+   "lines_with_marked_cuts": 10,
    "lines_missing": 0,
    "differences_outside_the_cuts": 0,
-   "characters": 123318,
-   "kept": 57784,
-   "percent": 46.86,
-   "percent_without_pictures": 46.86
+   "characters": 123626,
+   "kept": 57647,
+   "percent": 46.63,
+   "percent_without_pictures": 46.63
   }
  },
  "agents_left_out": [
@@ -7940,9 +7945,9 @@
   },
   "by_kind": {
    "the program's own records": {
-    "original": 143728,
-    "kept": 142556,
-    "percent": 99.18
+    "original": 147724,
+    "kept": 140858,
+    "percent": 95.35
    },
    "thinking text": {
     "original": 1815,
@@ -7956,23 +7961,23 @@
    },
    "commands and files written": {
     "original": 285255,
-    "kept": 270587,
-    "percent": 94.86
+    "kept": 266541,
+    "percent": 93.44
    },
    "messages, briefs, reports, summaries": {
     "original": 252165,
-    "kept": 238358,
-    "percent": 94.52
+    "kept": 238059,
+    "percent": 94.41
    },
    "results of commands, files, searches": {
     "original": 406365,
-    "kept": 378114,
-    "percent": 93.05
+    "kept": 374433,
+    "percent": 92.14
    },
    "results, second copy kept by the program": {
     "original": 473544,
-    "kept": 442624,
-    "percent": 93.47
+    "kept": 441066,
+    "percent": 93.14
    }
   },
   "left_out_lines": 25539,
